@@ -1093,9 +1093,22 @@
       linear-gradient(180deg, #09090b 0%, rgba(9, 9, 11, 0.45) 5%, rgba(9, 9, 11, 0) 16%);
   }
 
+  /* 透黑渐隐：覆盖整张立绘（从顶部一直到 hero 底部/登录面板上沿），
+     不再跟随文案盒高度截断——之前只遮住女孩上半身，现在一直延伸到
+     轮播指示条与下方登录卡附近，并平滑过渡到底色，没有横向接缝。
+     放在 .al-art::after（z-index 低于 .al-art-dots），所以指示条仍清晰可见。 */
   .al-art::after {
     display: block;
-    background: linear-gradient(180deg, rgba(9, 9, 11, 0) 62%, rgba(9, 9, 11, 0.55) 86%, #09090b 100%);
+    background: linear-gradient(
+      180deg,
+      rgba(9, 9, 11, 0.16) 0%,
+      rgba(9, 9, 11, 0) 20%,
+      rgba(9, 9, 11, 0.16) 50%,
+      rgba(9, 9, 11, 0.34) 70%,
+      rgba(9, 9, 11, 0.52) 84%,
+      rgba(9, 9, 11, 0.72) 91%,
+      rgba(9, 9, 11, 0.92) 100%
+    );
   }
 
   /* 文案压在立绘左侧上方：暗角只加在文字一侧，保证可读性 */
@@ -1109,21 +1122,6 @@
     min-width: 0;
     padding: 22px 20px 50px;
     isolation: isolate;
-  }
-
-  .al-copy::before {
-    content: "";
-    position: absolute;
-    inset: 0;
-    z-index: -1;
-    pointer-events: none;
-    background: linear-gradient(
-      180deg,
-      rgba(9, 9, 11, 0.16) 0%,
-      rgba(9, 9, 11, 0) 26%,
-      rgba(9, 9, 11, 0.22) 70%,
-      rgba(9, 9, 11, 0.66) 100%
-    );
   }
 
   .al-micro {

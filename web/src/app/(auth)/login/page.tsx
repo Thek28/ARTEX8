@@ -366,8 +366,9 @@ export default function LoginPage() {
         <div className="al-marquee">
           {[0, 1].map((copy) => (
             <span className="al-marquee-group" key={copy}>
-              {TICKER_WORDS.map((word) => (
-                <span key={word}>
+              {/* 每组把词条重复两遍：单组宽度足以覆盖 4K 屏，-50% 位移循环时不会露空 */}
+              {[...TICKER_WORDS, ...TICKER_WORDS].map((word, index) => (
+                <span key={`${copy}-${index}`}>
                   {word}
                   <i>✦</i>
                 </span>

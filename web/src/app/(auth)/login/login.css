@@ -753,7 +753,9 @@
   display: inline-flex;
   flex: none;
   align-items: center;
-  animation: al-marquee 46s linear infinite;
+  /* 桌面端常驻滚动：不因系统的“减弱动态效果”设置而停（用户要求 PC 与手机一致持续滚动）。
+     单组宽约 2800px，80s 循环一圈 ≈ 35px/s。 */
+  animation: al-marquee 80s linear infinite;
   will-change: transform;
 }
 
@@ -782,12 +784,6 @@
   }
   to {
     transform: translateX(-50%);
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .al-marquee {
-    animation: none;
   }
 }
 
@@ -1219,6 +1215,10 @@
     bottom: auto;
     flex: none;
     height: 36px;
+  }
+
+  .al-marquee {
+    animation-duration: 56s;
   }
 
   .al-marquee-group {

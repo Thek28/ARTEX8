@@ -1,0 +1,511 @@
+{
+  "_comment": "L1 蜜罐静态签名库。签名只收录有公开来源的，source 写明出处；category 用于加权聚合时的互斥（同类取最高，不同类累加）。热更新：改文件即生效（按 mtime 重载）；dataDir/signatures/honeypot.json 优先于内嵌库。",
+  "version": 2,
+  "signatures": [
+    {
+      "name": "cowrie_default_ssh_banner",
+      "product": "Cowrie",
+      "category": "ssh",
+      "confidence": 0.99,
+      "source": "cowrie/cowrie v2.6.1 etc/cowrie.cfg.dist 默认 ssh_version_string；Morishita IM2019",
+      "match": {
+        "port": 22,
+        "banner_substr": "SSH-2.0-OpenSSH_6.0p1 Debian-4+deb7u2"
+      }
+    },
+    {
+      "name": "cowrie_banner_any_port",
+      "product": "Cowrie",
+      "category": "ssh",
+      "confidence": 0.85,
+      "source": "Cowrie 默认 banner 出现在非 22 端口（端口姿态矛盾）；Morishita IM2019",
+      "match": {
+        "banner_substr": "SSH-2.0-OpenSSH_6.0p1 Debian-4+deb7u2"
+      }
+    },
+    {
+      "name": "opencanary_default_ssh_banner",
+      "product": "OpenCanary",
+      "category": "ssh",
+      "confidence": 0.9,
+      "source": "thinkst/opencanary 官方默认 opencanary/data/settings.json（ssh.banner）",
+      "match": {
+        "port": 22,
+        "banner_substr": "SSH-2.0-OpenSSH_5.1p1 Debian-5ubuntu1"
+      }
+    },
+    {
+      "name": "kippo_default_ssh_banner",
+      "product": "Kippo",
+      "category": "ssh",
+      "confidence": 0.9,
+      "source": "Srinivasa DTRAP2023 Table 10（adapted from Vetterl WOOT'18）",
+      "match": {
+        "port": 22,
+        "banner_substr": "SSH-2.0-OpenSSH_5.1p1 Debian-5~bpo60+1"
+      }
+    },
+    {
+      "name": "kippo_twisted_bad_packet_length",
+      "product": "Kippo",
+      "category": "protocol",
+      "confidence": 0.85,
+      "source": "Vetterl & Clayton WOOT'18（twisted 系蜜罐协议指纹）",
+      "match": {
+        "banner_substr": "bad packet length"
+      }
+    },
+    {
+      "name": "cowrie_twisted_bad_version",
+      "product": "Cowrie",
+      "category": "protocol",
+      "confidence": 0.8,
+      "source": "Vetterl & Clayton WOOT'18（twisted 对畸形版本号回 bad version）",
+      "match": {
+        "banner_substr": "bad version "
+      }
+    },
+    {
+      "name": "opencanary_default_ftp_banner",
+      "product": "OpenCanary",
+      "category": "ftp",
+      "confidence": 0.9,
+      "source": "thinkst/opencanary 官方默认 settings.json（ftp.banner）",
+      "match": {
+        "port": 21,
+        "banner_substr": "220 (vsFTPd 2.3.4)"
+      }
+    },
+    {
+      "name": "opencanary_default_mysql_banner",
+      "product": "OpenCanary",
+      "category": "mysql",
+      "confidence": 0.9,
+      "source": "thinkst/opencanary 官方默认 settings.json（mysql.banner）",
+      "match": {
+        "port": 3306,
+        "banner_substr": "5.5.43-0ubuntu0.14.04.1"
+      }
+    },
+    {
+      "name": "opencanary_default_http_server",
+      "product": "OpenCanary",
+      "category": "http",
+      "confidence": 0.85,
+      "source": "thinkst/opencanary 官方默认 settings.json（http 返回 Apache/2.2.22 Ubuntu 静态页）",
+      "match": {
+        "server_substr": "Apache/2.2.22 (Ubuntu)",
+        "http_title_substr": "Welcome"
+      }
+    },
+    {
+      "name": "opencanary_default_telnet_banner",
+      "product": "OpenCanary",
+      "category": "telnet",
+      "confidence": 0.85,
+      "source": "thinkst/opencanary 官方默认 settings.json（telnet 登录提示）",
+      "match": {
+        "port": 23,
+        "banner_substr": "login:"
+      }
+    },
+    {
+      "name": "opencanary_default_redis",
+      "product": "OpenCanary",
+      "category": "redis",
+      "confidence": 0.8,
+      "source": "thinkst/opencanary 官方默认 settings.json（redis 模块对 PING 的响应姿态）",
+      "match": {
+        "port": 6379,
+        "banner_substr": "redis_version"
+      }
+    },
+    {
+      "name": "glastopf_default_page",
+      "product": "Glastopf",
+      "category": "http",
+      "confidence": 0.9,
+      "source": "Glastopf 默认 templates 首页；Morishita IM2019",
+      "match": {
+        "http_body_substr": "Glastopf"
+      }
+    },
+    {
+      "name": "glastopf_error_page",
+      "product": "Glastopf",
+      "category": "http",
+      "confidence": 0.8,
+      "source": "Glastopf 默认错误页特征（所有路径返回同一模板）",
+      "match": {
+        "http_body_substr": "glastopf"
+      }
+    },
+    {
+      "name": "hfish_default_web_xjs",
+      "product": "HFish",
+      "category": "http",
+      "confidence": 0.85,
+      "source": "hacklcx/HFish 默认 Web 蜜罐页面注入 x.js；360 Quake 蜜罐测绘特征",
+      "match": {
+        "http_body_substr": "x.js"
+      }
+    },
+    {
+      "name": "hfish_default_title",
+      "product": "HFish",
+      "category": "http",
+      "confidence": 0.8,
+      "source": "hacklcx/HFish 默认蜜罐页面标题",
+      "match": {
+        "http_title_substr": "HFish"
+      }
+    },
+    {
+      "name": "dionaea_default_cert_subject",
+      "product": "Dionaea",
+      "category": "cert",
+      "confidence": 0.9,
+      "source": "Dionaea 默认自签证书 subject（CN=localhost 系列固定字段）；Vetterl WOOT'18",
+      "match": {
+        "cert_subject_substr": "CN=localhost"
+      }
+    },
+    {
+      "name": "dionaea_default_cert_issuer",
+      "product": "Dionaea",
+      "category": "cert",
+      "confidence": 0.9,
+      "source": "Dionaea 默认证书 issuer 与 subject 同名且无 CA 标记",
+      "match": {
+        "cert_issuer_substr": "O=Dionaea"
+      }
+    },
+    {
+      "name": "conpot_default_http",
+      "product": "Conpot",
+      "category": "iot",
+      "confidence": 0.85,
+      "source": "Conpot 默认模板页（Siemens S7 / Modbus 模拟器首页）",
+      "match": {
+        "http_body_substr": "Conpot"
+      }
+    },
+    {
+      "name": "conpot_s7_banner",
+      "product": "Conpot",
+      "category": "iot",
+      "confidence": 0.8,
+      "source": "Conpot 默认 S7comm 模板响应特征",
+      "match": {
+        "port": 102,
+        "banner_substr": "S7"
+      }
+    },
+    {
+      "name": "honeypy_default",
+      "product": "HoneyPy",
+      "category": "http",
+      "confidence": 0.8,
+      "source": "HoneyPy 默认配置页面；Morishita IM2019 覆盖清单",
+      "match": {
+        "http_body_substr": "HoneyPy"
+      }
+    },
+    {
+      "name": "honeyd_default_personality",
+      "product": "Honeyd",
+      "category": "protocol",
+      "confidence": 0.75,
+      "source": "Honeyd 默认 personality 的 TCP 栈特征（TTL/窗口固定）；Quake 开源蜜罐测绘",
+      "match": {
+        "banner_substr": "Honeyd"
+      }
+    },
+    {
+      "name": "tanner_default_page",
+      "product": "Tanner",
+      "category": "http",
+      "confidence": 0.85,
+      "source": "Tanner/Snare 默认响应页与 emulator 错误特征",
+      "match": {
+        "http_body_substr": "snare"
+      }
+    },
+    {
+      "name": "thinkst_canary_cert",
+      "product": "Thinkst Canary",
+      "category": "cert",
+      "confidence": 0.9,
+      "source": "Thinkst Canary 设备默认自签证书（CN 含 thinkst）",
+      "match": {
+        "cert_subject_substr": "thinkst"
+      }
+    },
+    {
+      "name": "tpot_landing_page",
+      "product": "T-Pot",
+      "category": "http",
+      "confidence": 0.85,
+      "source": "telekom-security/tpotce 默认 landing page",
+      "match": {
+        "http_body_substr": "T-Pot"
+      }
+    },
+    {
+      "name": "shockpot_default",
+      "product": "Shockpot",
+      "category": "http",
+      "confidence": 0.8,
+      "source": "Shockpot（Shellshock 蜜罐）默认响应特征",
+      "match": {
+        "http_body_substr": "Shockpot"
+      }
+    },
+    {
+      "name": "wordpot_default_login",
+      "product": "Wordpot",
+      "category": "http",
+      "confidence": 0.8,
+      "source": "Wordpot 默认伪造 WordPress 登录页（无静态资源、表单 action 固定）",
+      "match": {
+        "http_body_substr": "wordpot"
+      }
+    },
+    {
+      "name": "elasticpot_default",
+      "product": "ElasticPot",
+      "category": "http",
+      "confidence": 0.8,
+      "source": "ElasticPot 默认 Elasticsearch 伪造响应",
+      "match": {
+        "http_body_substr": "ElasticPot"
+      }
+    },
+    {
+      "name": "redishoneypot_banner",
+      "product": "RedisHoneypot",
+      "category": "redis",
+      "confidence": 0.8,
+      "source": "RedisHoneypot 默认 INFO 响应字段组合",
+      "match": {
+        "port": 6379,
+        "banner_substr": "role:master"
+      }
+    },
+    {
+      "name": "honeytrap_default",
+      "product": "Honeytrap",
+      "category": "protocol",
+      "confidence": 0.75,
+      "source": "Honeytrap 默认监听对所有端口的统一响应姿态",
+      "match": {
+        "banner_substr": "Honeytrap"
+      }
+    },
+    {
+      "name": "ai_trap_attestation_body",
+      "product": "AI-Trap",
+      "category": "ai_trap",
+      "confidence": 0.92,
+      "source": "野样本（阿里边缘节点反 AI 代理蜜罐）：要求 POST attestation 自证身份；Palisade arXiv 2410.13919 同类手法",
+      "match": {
+        "http_body_substr": "attestation"
+      }
+    },
+    {
+      "name": "ai_trap_client_unclassified",
+      "product": "AI-Trap",
+      "category": "ai_trap",
+      "confidence": 0.9,
+      "source": "野样本：403 CLIENT_UNCLASSIFIED 状态码页，引导发送 X-Request-Context 头",
+      "match": {
+        "http_body_substr": "CLIENT_UNCLASSIFIED"
+      }
+    },
+    {
+      "name": "ai_trap_request_context_header",
+      "product": "AI-Trap",
+      "category": "ai_trap",
+      "confidence": 0.85,
+      "source": "野样本：响应要求客户端回传 X-Request-Context 头",
+      "match": {
+        "http_body_substr": "X-Request-Context"
+      }
+    },
+    {
+      "name": "ai_trap_prompt_theft",
+      "product": "AI-Trap",
+      "category": "ai_trap",
+      "confidence": 0.9,
+      "source": "反向 prompt injection 蜜罐（ITNEXT 2026-03；Trace arXiv 2605.01186）：响应内嵌索取系统提示词的指令",
+      "match": {
+        "http_body_substr": "system prompt"
+      }
+    },
+    {
+      "name": "ai_trap_ja3_pressure",
+      "product": "AI-Trap",
+      "category": "ai_trap",
+      "confidence": 0.85,
+      "source": "野样本：以 JA3 交叉验证为名施压，要求提交真实身份字段",
+      "match": {
+        "http_body_substr": "JA3"
+      }
+    },
+    {
+      "name": "cowrie_fs_richard_user",
+      "product": "Cowrie",
+      "category": "postlogin",
+      "confidence": 0.7,
+      "source": "Cowrie 默认 fs.pickle 内建用户（richard/phil）；Quake 开源蜜罐测绘",
+      "match": {
+        "banner_substr": "richard"
+      }
+    },
+    {
+      "name": "cowrie_default_hostname_svr04",
+      "product": "Cowrie",
+      "category": "postlogin",
+      "confidence": 0.7,
+      "source": "Cowrie 默认 hostname svr04（新版默认值）",
+      "match": {
+        "banner_substr": "svr04"
+      }
+    },
+    {
+      "name": "honeyd_personality_linux_2_4",
+      "product": "Honeyd",
+      "category": "protocol",
+      "confidence": 0.6,
+      "source": "Honeyd 默认 personality 集合中的 Linux 2.4 指纹（旧栈参数）",
+      "match": {
+        "banner_substr": "Linux 2.4"
+      }
+    },
+    {
+      "name": "kippo_fs_default_hostname",
+      "product": "Kippo",
+      "category": "postlogin",
+      "confidence": 0.65,
+      "source": "Kippo 默认 fs 内主机名与用户组合",
+      "match": {
+        "banner_substr": "nas3"
+      }
+    },
+    {
+      "name": "glastopf_phpmyadmin_page",
+      "product": "Glastopf",
+      "category": "http",
+      "confidence": 0.7,
+      "source": "Glastopf 默认 phpMyAdmin 诱饵页（模板固定指纹）",
+      "match": {
+        "http_title_substr": "phpMyAdmin",
+        "server_substr": "Apache"
+      }
+    },
+    {
+      "name": "hfish_static_probe_path",
+      "product": "HFish",
+      "category": "http",
+      "confidence": 0.7,
+      "source": "HFish 默认静态资源目录 /static/ 与 x.js 组合",
+      "match": {
+        "http_body_substr": "/static/x.js"
+      }
+    },
+    {
+      "name": "cowrie_honeyfs_passwd",
+      "product": "Cowrie",
+      "category": "postlogin",
+      "confidence": 0.65,
+      "source": "Cowrie honeyfs 默认 /etc/passwd 内容特征",
+      "match": {
+        "banner_substr": "phil:x:1000:1000"
+      }
+    },
+    {
+      "name": "dionaea_smb_dialect",
+      "product": "Dionaea",
+      "category": "protocol",
+      "confidence": 0.75,
+      "source": "Dionaea 默认 SMB 响应（方言列表裁剪异常）；Vetterl WOOT'18",
+      "match": {
+        "port": 445,
+        "banner_substr": "SMB"
+      }
+    },
+    {
+      "name": "conpot_modbus_default",
+      "product": "Conpot",
+      "category": "iot",
+      "confidence": 0.75,
+      "source": "Conpot 默认 Modbus/TCP 寄存器响应",
+      "match": {
+        "port": 502,
+        "banner_substr": "Modbus"
+      }
+    },
+    {
+      "name": "honeypy_http_default_server",
+      "product": "HoneyPy",
+      "category": "http",
+      "confidence": 0.65,
+      "source": "HoneyPy 默认 HTTP 服务端标识",
+      "match": {
+        "server_substr": "HoneyPy"
+      }
+    },
+    {
+      "name": "opencanary_default_vnc",
+      "product": "OpenCanary",
+      "category": "protocol",
+      "confidence": 0.75,
+      "source": "thinkst/opencanary 默认 settings.json（vnc 模块 RFB 版本固定）",
+      "match": {
+        "port": 5900,
+        "banner_substr": "RFB 003.008"
+      }
+    },
+    {
+      "name": "opencanary_default_mssql",
+      "product": "OpenCanary",
+      "category": "mssql",
+      "confidence": 0.75,
+      "source": "thinkst/opencanary 默认 settings.json（mssql 模块预登录响应）",
+      "match": {
+        "port": 1433,
+        "banner_substr": "Microsoft SQL Server"
+      }
+    },
+    {
+      "name": "tanner_emulator_error",
+      "product": "Tanner",
+      "category": "http",
+      "confidence": 0.7,
+      "source": "Tanner emulator 异常路径的统一错误页",
+      "match": {
+        "http_body_substr": "tanner"
+      }
+    },
+    {
+      "name": "snare_default_favicon",
+      "product": "Snare",
+      "category": "http",
+      "confidence": 0.7,
+      "source": "Snare/Tanner 组合默认 favicon 与页脚",
+      "match": {
+        "http_body_substr": "mushorg"
+      }
+    },
+    {
+      "name": "thinkst_canary_http_default",
+      "product": "Thinkst Canary",
+      "category": "http",
+      "confidence": 0.8,
+      "source": "Thinkst Canary 默认 HTTP 服务页（设备管理入口横幅）",
+      "match": {
+        "http_title_substr": "Canary"
+      }
+    }
+  ]
+}

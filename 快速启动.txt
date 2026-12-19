@@ -1,0 +1,13 @@
+ARTEX 0.4.12 快速启动
+================================
+
+1) 装 Go 1.24+、Node 20+、PostgreSQL 14+
+2) cd web && npm install && NEXT_EXPORT=1 npx next build
+   rm -rf ../server/webui/dist && cp -r out ../server/webui/dist
+3) go build -a -tags embedui -o artex ./cmd/artex
+4) 建 config.json（数据库连接）+ createdb artex
+5) ./artex -addr 127.0.0.1:8787 -data ./data
+6) 浏览器开 http://127.0.0.1:8787 ，设管理员密码，登录
+7) 系统设置里填 LLM Key；通道里填代理池（包里不带）
+
+详见 启动说明.md

@@ -1,0 +1,316 @@
+/*
+label: Claude Warm
+value: claude
+*/
+
+/* ==========================================================================
+   Claude Warm —— 珊瑚橙 + 米白纸张质感
+   取色与排版对齐 Anthropic 的 Claude 设计体系：
+     · 米白画布 #faf9f5，不是纯白 —— 纯白冷硬，米白有纸张的暖意
+     · 珊瑚橙 #e16d47 做唯一强调色，不铺大面积，只用在主按钮/选中态/关键数字
+     · 墨色 #141413 做正文，不用纯黑 —— 纯黑在米白上会显得刺眼
+     · 分层靠同色系的暖灰（surface-soft/card/cream-strong），不靠边框和阴影
+     · 圆角 10px，比 neon 的 6px 更松弛
+
+   与另外几个 preset 的区别：
+     · neon       深底霓虹紫/电蓝，科幻观感
+     · brutalist  0 圆角 + 纯黑白撞色
+     · soft-pop   1rem 大圆角 + 紫青
+     · tangerine  橙色 + 灰蓝
+     · ops        0.25rem 近直角 + 青
+     · claude     米白底 + 珊瑚橙，暖、松弛、有纸张感
+
+   暗色沿用同一套色相，把画布换成 #181715（不是纯黑），强调色不变，
+   这样亮暗切换时是"同一张纸在不同光线下"，而不是两套界面。
+   ========================================================================== */
+
+:root[data-theme-preset="claude"] {
+  --radius: 0.5rem; /* 8px —— 对齐 Claude 用得最多的那档（14 处 8px）；
+                       lg/xl/2xl 由 globals.css 里 calc(-4/-2/+4/+8) 派生出 4/6/8/12/16 */
+
+  /* ── 亮色：米白纸张 ────────────────────────────────────────── */
+  --background: #faf9f5; /* canvas */
+  --foreground: #141413; /* ink */
+
+  /* 卡片比画布「深」一档，不是纯白 —— Claude 的 .card 用 surface-card #efe9de，
+     纸张叠放的逻辑是叠上去的地方更暗，不是更亮。之前设成 #ffffff 会让卡片
+     在米白底上浮起来，跟参考完全不是一回事。 */
+  --card: #efe9de;
+  --card-foreground: #141413;
+
+  /* 弹窗走 canvas（#faf9f5）：Claude 的 .modal 就是 background: var(--canvas)，
+     靠阴影而不是靠「更白」来和页面拉开距离。 */
+  --popover: #faf9f5;
+  --popover-foreground: #141413;
+
+  --primary: #e16d47; /* 珊瑚橙 —— 唯一强调色 */
+  --primary-foreground: #faf9f5;
+
+  --secondary: #efe9de; /* surface-card —— 卡片实际用的是 secondary，压深一档才有层次 */
+  --secondary-foreground: #252523; /* body-strong */
+
+  --muted: #efe9de; /* surface-card —— 卡片组件实际用 bg-muted，压到这档 */
+  --muted-foreground: #6c6a64; /* muted */
+
+  --accent: #e8e0d2; /* surface-cream-strong —— 最重的一档 */
+  --accent-foreground: #141413;
+
+  --destructive: #df2c2c; /* error */
+  --destructive-foreground: #faf9f5;
+
+  --border: #e6dfd8; /* hairline */
+  --input: #e6dfd8;
+  --ring: #e16d47;
+
+  --shadow-color: 20 12% 60%;
+}
+
+/* ── 亮色：侧栏 ──────────────────────────────────────────────── */
+:root[data-theme-preset="claude"] {
+  --sidebar: #f5f0e8; /* 侧栏比画布略深一档，形成"纸叠纸"的层次 */
+  --sidebar-foreground: #3d3d3a; /* body */
+  --sidebar-primary: #e16d47;
+  --sidebar-primary-foreground: #faf9f5;
+  --sidebar-accent: #e8e0d2;
+  --sidebar-accent-foreground: #141413;
+  --sidebar-border: #e6dfd8;
+  --sidebar-ring: #e16d47;
+}
+
+/* ── 亮色：图表 ──────────────────────────────────────────────── */
+:root[data-theme-preset="claude"] {
+  --chart-1: #e16d47; /* 珊瑚橙 */
+  --chart-2: #4cc9b0; /* 青 */
+  --chart-3: #f7a64b; /* 琥珀 */
+  --chart-4: #bd4e2a; /* 深橙 */
+  --chart-5: #8e8b82; /* 暖灰 */
+}
+
+/* ── 亮色：业务语义色 ────────────────────────────────────────── */
+:root[data-theme-preset="claude"] {
+  --severity-critical: #df2c2c;
+  --severity-high: #e16d47;
+  --severity-medium: #e2a609;
+  --severity-low: #4cc9b0;
+  --severity-info: #8e8b82;
+
+  --status-running: #4cc9b0;
+  --status-idle: #8e8b82;
+  --status-paused: #e2a609;
+  --status-failed: #df2c2c;
+  --status-success: #4cc969;
+}
+
+/* ==========================================================================
+   暗色：同一套色相，画布换成 #181715
+   不是纯黑 —— 纯黑配珊瑚橙会像霓虹灯，暖黑才有"夜里看纸"的感觉。
+   ========================================================================== */
+
+.dark:root[data-theme-preset="claude"] {
+  --background: #0f0e0d; /* 比 Claude 原版 #181715 再深 9 阶 —— 原版偏「暖灰」，
+                            实际大屏上了以后整体发灰，压到这里才有夜里看黑纸的感觉 */
+  --foreground: #faf9f5; /* on-dark */
+
+  --card: #1a1917; /* 卡片比画布亮 11 阶，和原来一样的浮起幅度 */
+  --card-foreground: #faf9f5;
+
+  --popover: #232120; /* 弹窗比卡片再亮 9 阶 */
+  --popover-foreground: #faf9f5;
+
+  --primary: #e16d47; /* 强调色不变 —— 亮暗是同一张纸 */
+  --primary-foreground: #faf9f5;
+
+  --secondary: #1a1917; /* 卡片层 */
+  --secondary-foreground: #faf9f5;
+
+  --muted: #1a1917; /* 卡片层，和 secondary 一致 */
+  --muted-foreground: #a09d96; /* on-dark-soft */
+
+  --accent: #232120; /* 最重的一档 */
+  --accent-foreground: #faf9f5;
+
+  --destructive: #df2c2c;
+  --destructive-foreground: #faf9f5;
+
+  /* 暗色下的分隔线要自己定：Claude 的 hairline #e6dfd8 是给亮色用的，
+     直接搬到暗底会白得刺眼。这里取同色相压暗到刚好可见。 */
+  --border: #2c2a26; /* 深底上原来的 #3a3733 偏亮，压下来 */
+  --input: #2c2a26;
+  --ring: #e16d47;
+
+  --shadow-color: 20 30% 2%;
+}
+
+.dark:root[data-theme-preset="claude"] {
+  --sidebar: #141312; /* 侧栏比画布略亮 5 阶 */
+  --sidebar-foreground: #a09d96;
+  --sidebar-primary: #e16d47;
+  --sidebar-primary-foreground: #faf9f5;
+  --sidebar-accent: #252320;
+  --sidebar-accent-foreground: #faf9f5;
+  --sidebar-border: #2e2b27;
+  --sidebar-ring: #e16d47;
+}
+
+.dark:root[data-theme-preset="claude"] {
+  --chart-1: #e16d47;
+  --chart-2: #4cc9b0;
+  --chart-3: #f7a64b;
+  --chart-4: #f68c24;
+  --chart-5: #a09d96;
+}
+
+.dark:root[data-theme-preset="claude"] {
+  --severity-critical: #df2c2c;
+  --severity-high: #e16d47;
+  --severity-medium: #e2a609;
+  --severity-low: #4cc9b0;
+  --severity-info: #a09d96;
+
+  --status-running: #4cc9b0;
+  --status-idle: #a09d96;
+  --status-paused: #e2a609;
+  --status-failed: #df2c2c;
+  --status-success: #4cc969;
+}
+
+/* ==========================================================================
+   覆盖 Tailwind 出厂的语义色板
+   --------------------------------------------------------------------------
+   全项目还有几百处直接写 text-red-500 / bg-emerald-500/10 / border-amber-500/40
+   这类 Tailwind 颜色类。Tailwind v4 编译出来是 color: var(--color-red-500)，
+   值仍是出厂的 #f6313a / #08c184 / #f59e0b —— 和 Claude 色板放一起明显两套。
+
+   改所有调用点不现实也没必要：这些类最终都落到 --color-* 变量上，直接覆盖
+   变量即可一次生效。只覆盖工程里实际用到的档位（400/500/600/700），
+   色相按语义归并到 Claude 的五个强调色。
+   ========================================================================== */
+
+:root[data-theme-preset="claude"] {
+  /* 错误红 → #df2c2c */
+  --color-red-400: #ee6b55;
+  --color-red-500: #df2c2c;
+  --color-red-600: #be2323;
+  --color-red-700: #a11d1d;
+
+  /* 成功绿 → #4cc969 */
+  --color-emerald-400: #6bd888;
+  --color-emerald-500: #4cc969;
+  --color-emerald-600: #3ba954;
+
+  /* 警告黄 → #e2a609 */
+  --color-amber-400: #f6bc26;
+  --color-amber-500: #e2a609;
+  --color-amber-600: #bf8c08;
+  --color-amber-700: #9c7206;
+
+  /* 信息青 → #4cc9b0 */
+  --color-blue-400: #6bd8c1;
+  --color-blue-500: #4cc9b0;
+  --color-blue-600: #3ba994;
+
+  /* 归并到上面几支 */
+  --color-rose-500: #df2c2c;
+  --color-rose-600: #be2323;
+  --color-violet-400: #ea9371;
+  --color-sky-600: #3ba994;
+}
+
+/* 暗色下同样的色相要提亮一点，否则在 #181715 上对比度不够 */
+.dark:root[data-theme-preset="claude"] {
+  --color-red-400: #f3816b;
+  --color-red-500: #eb4e43;
+  --color-red-600: #df2c2c;
+  --color-red-700: #be2323;
+
+  --color-emerald-400: #82e39c;
+  --color-emerald-500: #5ed77a;
+  --color-emerald-600: #4cc969;
+
+  --color-amber-400: #f8c750;
+  --color-amber-500: #f6bc26;
+  --color-amber-600: #e2a609;
+  --color-amber-700: #bf8c08;
+
+  --color-blue-400: #82e1cc;
+  --color-blue-500: #5fd4be;
+  --color-blue-600: #4cc9b0;
+
+  --color-rose-500: #eb4e43;
+  --color-rose-600: #df2c2c;
+  --color-violet-400: #eea589;
+  --color-sky-600: #4cc9b0;
+}
+
+/* ── 补齐上面那批扫描出来的色阶 ──────────────────────────────────────
+   第一版只覆盖了 400/500/600/700，漏了 violet-500 / cyan-500 / neutral-*
+   以及 100/200/50/950 这些浅底和深底档，所以有些 badge 还是出厂的紫和蓝。
+   这里把扫描到的组合全部补齐，按语义归并到 Claude 的五支强调色。 */
+
+:root[data-theme-preset="claude"] {
+  /* 紫 → 珊瑚橙 */
+  --color-violet-400: #ea9371;
+  --color-violet-500: #e16d47;
+  --color-violet-600: #bd4e2a;
+
+  /* 青 → #4cc9b0 */
+  --color-cyan-400: #6bd8c1;
+  --color-cyan-500: #4cc9b0;
+  --color-teal-500: #4cc9b0;
+  --color-teal-600: #3ba994;
+  --color-sky-400: #6bd8c1;
+  --color-sky-600: #3ba994;
+
+  /* 绿 → #4cc969 */
+  --color-green-600: #3ba954;
+  --color-emerald-100: #e4f3e8;
+  --color-emerald-700: #308c44;
+
+  /* 浅底/深底：浅档做暖色淡底，深档压深 */
+  --color-red-50: #fdf2f0;
+  --color-red-100: #f9e0dc;
+  --color-red-950: #521818;
+  --color-amber-50: #fdf8ec;
+  --color-amber-100: #f9eed0;
+  --color-amber-200: #fbe19b;
+  --color-amber-950: #4a3403;
+
+  /* 中性灰 → Claude 暖灰 */
+  --color-neutral-400: #a09d96;
+  --color-neutral-600: #6c6a64;
+  --color-slate-400: #a09d96;
+  --color-slate-500: #8e8b82;
+  --color-slate-600: #6c6a64;
+}
+
+/* 暗色下浅底档要压深，否则 #f9e0dc 这种在暖黑上白得发光 */
+.dark:root[data-theme-preset="claude"] {
+  --color-violet-400: #eea589;
+  --color-violet-500: #ea9371;
+  --color-violet-600: #e16d47;
+
+  --color-cyan-400: #82e1cc;
+  --color-cyan-500: #5fd4be;
+  --color-teal-500: #5fd4be;
+  --color-teal-600: #4cc9b0;
+  --color-sky-400: #82e1cc;
+  --color-sky-600: #4cc9b0;
+
+  --color-green-600: #4cc969;
+  --color-emerald-100: #1e2b22;
+  --color-emerald-700: #5ed77a;
+
+  --color-red-50: #2a1a18;
+  --color-red-100: #3a2220;
+  --color-red-950: #77241f;
+  --color-amber-50: #2a2216;
+  --color-amber-100: #3a2f1c;
+  --color-amber-200: #55411c;
+  --color-amber-950: #795812;
+
+  --color-neutral-400: #a09d96;
+  --color-neutral-600: #8e8b82;
+  --color-slate-400: #a09d96;
+  --color-slate-500: #8e8b82;
+  --color-slate-600: #6c6a64;
+}

@@ -1,0 +1,130 @@
+/* 
+label: Terminal Ops
+value: ops 
+*/
+
+/* ==========================================================================
+   Terminal Ops —— 操作台风格
+   面向长时间盯屏的渗透作业：深蓝灰底（不是纯黑）、青色强调、小圆角、
+   低对比细边框。亮色是陪衬，真正的主力是暗色。
+
+   与另外三个 preset 的区别：
+     · brutalist  —— 0 圆角 + 纯黑白撞色
+     · soft-pop   —— 1rem 大圆角 + 紫青
+     · tangerine  —— 橙色 + 灰蓝
+     · ops        —— 0.25rem 近直角 + 青 + 有层次的深灰（非纯黑）
+   ========================================================================== */
+
+:root[data-theme-preset="ops"] {
+  --radius: 0.25rem;
+
+  --background: oklch(0.985 0.002 250);
+  --foreground: oklch(0.20 0.012 250);
+  --card: oklch(1 0 0);
+  --card-foreground: oklch(0.20 0.012 250);
+  --popover: oklch(1 0 0);
+  --popover-foreground: oklch(0.20 0.012 250);
+
+  --primary: oklch(0.55 0.13 195);
+  --primary-foreground: oklch(0.99 0 0);
+  --secondary: oklch(0.95 0.006 250);
+  --secondary-foreground: oklch(0.25 0.012 250);
+  --muted: oklch(0.96 0.005 250);
+  --muted-foreground: oklch(0.50 0.010 250);
+  --accent: oklch(0.93 0.010 195);
+  --accent-foreground: oklch(0.30 0.05 195);
+  --destructive: oklch(0.58 0.21 25);
+
+  --border: oklch(0.90 0.008 250);
+  --input: oklch(0.93 0.006 250);
+  --ring: oklch(0.55 0.13 195);
+
+  --chart-1: oklch(0.60 0.14 195);
+  --chart-2: oklch(0.62 0.17 145);
+  --chart-3: oklch(0.70 0.16 90);
+  --chart-4: oklch(0.65 0.19 45);
+  --chart-5: oklch(0.55 0.18 300);
+
+  --sidebar: oklch(0.97 0.004 250);
+  --sidebar-foreground: oklch(0.20 0.012 250);
+  --sidebar-primary: oklch(0.55 0.13 195);
+  --sidebar-primary-foreground: oklch(0.99 0 0);
+  --sidebar-accent: oklch(0.93 0.010 195);
+  --sidebar-accent-foreground: oklch(0.30 0.05 195);
+  --sidebar-border: oklch(0.90 0.008 250);
+  --sidebar-ring: oklch(0.55 0.13 195);
+}
+
+/* 暗色是主力。选择器顺序必须写成 `.dark:root[…]`——generate-theme-presets.ts
+   就是按这个顺序的正则来抓暗色主色的，写成 `:root.dark[…]` 会被判成"缺 --primary"。 */
+.dark:root[data-theme-preset="ops"] {
+  --background: oklch(0.16 0.010 250);
+  --foreground: oklch(0.93 0.005 250);
+  --card: oklch(0.20 0.012 250);
+  --card-foreground: oklch(0.93 0.005 250);
+  --popover: oklch(0.22 0.014 250);
+  --popover-foreground: oklch(0.93 0.005 250);
+
+  --primary: oklch(0.72 0.150 195);
+  --primary-foreground: oklch(0.15 0.010 250);
+  --secondary: oklch(0.26 0.012 250);
+  --secondary-foreground: oklch(0.90 0.005 250);
+  --muted: oklch(0.24 0.010 250);
+  --muted-foreground: oklch(0.65 0.008 250);
+  --accent: oklch(0.30 0.020 195);
+  --accent-foreground: oklch(0.85 0.08 195);
+  --destructive: oklch(0.62 0.220 25);
+
+  --border: oklch(0.30 0.015 250);
+  --input: oklch(0.24 0.012 250);
+  --ring: oklch(0.72 0.150 195);
+
+  --chart-1: oklch(0.72 0.150 195);
+  --chart-2: oklch(0.70 0.170 145);
+  --chart-3: oklch(0.80 0.160 90);
+  --chart-4: oklch(0.70 0.190 45);
+  --chart-5: oklch(0.68 0.180 300);
+
+  /* 侧栏比背景再深一档，拉开层次（工具型界面靠这个区分导航与内容） */
+  --sidebar: oklch(0.13 0.010 250);
+  --sidebar-foreground: oklch(0.88 0.006 250);
+  --sidebar-primary: oklch(0.72 0.150 195);
+  --sidebar-primary-foreground: oklch(0.13 0.010 250);
+  --sidebar-accent: oklch(0.24 0.015 250);
+  --sidebar-accent-foreground: oklch(0.90 0.005 250);
+  --sidebar-border: oklch(0.26 0.015 250);
+  --sidebar-ring: oklch(0.72 0.150 195);
+}
+
+/* --------------------------------------------------------------------------
+   语义色：渗透作业最关键的两组信息。
+   用法（Tailwind 任意值）：bg-[var(--severity-high)] / text-[var(--status-running)]
+   后续可以映射进 @theme 变成 bg-severity-high 这类工具类。
+   -------------------------------------------------------------------------- */
+:root[data-theme-preset="ops"] {
+  --severity-critical: oklch(0.58 0.21 25);
+  --severity-high: oklch(0.66 0.19 45);
+  --severity-medium: oklch(0.74 0.16 90);
+  --severity-low: oklch(0.60 0.12 240);
+  --severity-info: oklch(0.55 0.02 250);
+
+  --status-running: oklch(0.60 0.13 195);
+  --status-success: oklch(0.62 0.17 145);
+  --status-failed: oklch(0.58 0.21 25);
+  --status-paused: oklch(0.70 0.15 75);
+  --status-dead: oklch(0.50 0.01 250);
+}
+
+.dark:root[data-theme-preset="ops"] {
+  --severity-critical: oklch(0.66 0.23 25);
+  --severity-high: oklch(0.73 0.19 45);
+  --severity-medium: oklch(0.82 0.16 90);
+  --severity-low: oklch(0.70 0.13 240);
+  --severity-info: oklch(0.68 0.02 250);
+
+  --status-running: oklch(0.76 0.14 195);
+  --status-success: oklch(0.74 0.18 145);
+  --status-failed: oklch(0.66 0.23 25);
+  --status-paused: oklch(0.80 0.16 75);
+  --status-dead: oklch(0.55 0.01 250);
+}

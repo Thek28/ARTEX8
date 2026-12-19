@@ -1,0 +1,462 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ARTEX 授权签发工具</title>
+<style>
+  :root{
+    --bg:#f5f6f8; --card:#fff; --line:#e3e6eb; --text:#1f2430; --dim:#6b7280;
+    --accent:#1f6feb; --ok:#137a4a; --okbg:#e9f7ef; --err:#b42318; --errbg:#fdecea;
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0; padding:28px 18px 60px; background:var(--bg); color:var(--text);
+    font:14px/1.6 -apple-system,"Segoe UI","Microsoft YaHei",system-ui,sans-serif;
+  }
+  .wrap{max-width:960px; margin:0 auto}
+  header{margin-bottom:20px}
+  h1{margin:0 0 6px; font-size:20px; letter-spacing:.3px}
+  .warn{margin:0; font-size:12px; color:#a15c00; background:#fff6e5; border:1px solid #ffe0a3;
+        display:inline-block; padding:3px 9px; border-radius:6px}
+  .card{background:var(--card); border:1px solid var(--line); border-radius:10px;
+        padding:18px 20px; margin-bottom:16px}
+  .card h2{margin:0 0 14px; font-size:15px; font-weight:600; color:#111827}
+  label{display:block; font-size:13px; color:#374151; margin-bottom:5px}
+  .req{color:var(--err)}
+  input[type=text],input[type=number],input[type=date],select,textarea{
+    width:100%; padding:8px 10px; border:1px solid #cfd5de; border-radius:7px;
+    font:inherit; color:inherit; background:#fff; outline:none;
+  }
+  input:focus,textarea:focus{border-color:var(--accent); box-shadow:0 0 0 3px rgba(31,111,235,.12)}
+  input:disabled,textarea:disabled,select:disabled{background:#f3f4f6; color:#9aa3af}
+  textarea{resize:vertical; min-height:88px; font-family:ui-monospace,Consolas,monospace; font-size:12.5px}
+  .hint{font-size:12px; color:var(--dim); margin-top:5px}
+  .row{display:flex; flex-wrap:wrap; align-items:center; gap:10px; margin:14px 0 4px}
+  .row .daybox{width:120px}
+  .row .datebox{width:170px}
+  .seg{display:flex; align-items:center; gap:6px; font-size:13px; color:#374151; cursor:pointer;
+       user-select:none; margin:0}
+  .seg input{margin:0; accent-color:var(--accent)}
+  button{
+    font:inherit; cursor:pointer; border-radius:7px; border:1px solid #cfd5de;
+    background:#fff; color:#111827; padding:7px 14px;
+  }
+  button:hover{background:#f3f4f6}
+  button.primary{background:var(--accent); border-color:var(--accent); color:#fff; font-weight:600}
+  button.primary:hover{background:#1a5fd0}
+  button:disabled{opacity:.55; cursor:default}
+  button.sm{padding:4px 10px; font-size:12px}
+  button.sm.danger{color:#c0392b; border-color:#f0c6c0}
+  button.sm.danger:hover{background:#fdf2f1; border-color:#e0a49b}
+  .result{margin-top:16px; padding:14px; border-radius:9px; border:1px solid var(--line); background:#fafbfc}
+  .result.ok{border-color:#bfe3cd; background:var(--okbg)}
+  .result.err{border-color:#f5c2bd; background:var(--errbg)}
+  .result .title{font-weight:600; margin-bottom:10px}
+  .result.ok .title{color:var(--ok)}
+  .result.err .title{color:var(--err)}
+  .kv{display:flex; gap:8px; font-size:13px; margin:3px 0}
+  .kv .k{color:var(--dim); min-width:64px}
+  .code{
+    font-family:ui-monospace,Consolas,monospace; font-size:12.5px; word-break:break-all;
+    background:#fff; border:1px solid var(--line); border-radius:7px; padding:10px; margin:10px 0;
+  }
+  .actions{display:flex; gap:8px; flex-wrap:wrap}
+  table{width:100%; border-collapse:collapse; font-size:13px}
+  th,td{text-align:left; padding:8px 10px; border-bottom:1px solid var(--line); vertical-align:middle}
+  th{font-size:12px; color:var(--dim); font-weight:600; background:#fafbfc}
+  tr:last-child td{border-bottom:none}
+  td.mono{font-family:ui-monospace,Consolas,monospace; font-size:12px; word-break:break-all; max-width:260px}
+  .empty{color:var(--dim); font-size:13px; padding:8px 0}
+  #toast{
+    position:fixed; left:50%; bottom:26px; transform:translateX(-50%) translateY(12px);
+    background:#111827; color:#fff; padding:8px 16px; border-radius:999px; font-size:13px;
+    opacity:0; pointer-events:none; transition:opacity .18s, transform .18s; z-index:99;
+  }
+  #toast.show{opacity:.94; transform:translateX(-50%) translateY(0)}
+  .hidden{display:none}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header>
+    <h1>ARTEX 授权签发工具</h1>
+    <p class="warn">本工具仅分发者自用，请勿外传（内含签发密钥）</p>
+  </header>
+
+  <!-- ① 签发区 -->
+  <section class="card">
+    <h2>签发授权</h2>
+
+    <label for="client">客户标识 <span class="req">*</span></label>
+    <input id="client" type="text" placeholder="例如 laozhang / acme-corp，不能含 - 或 |" autocomplete="off">
+    <div class="hint">授权码用 <code>-</code> 和 <code>|</code> 当分隔符，所以标识里不能出现它们；例如 acme-corp 要写成 acmecorp 或 acme_corp。</div>
+
+    <div class="row">
+      <label class="seg"><input type="radio" name="mode" value="days" checked> 天数</label>
+      <input id="days" class="daybox" type="number" min="1" max="36500" value="365">
+      <label class="seg"><input type="radio" name="mode" value="date"> 指定到期日</label>
+      <input id="expire" class="datebox" type="date" disabled>
+      <label class="seg"><input type="radio" name="mode" value="never"> 永久</label>
+    </div>
+
+      <label for="machine">绑定设备 ID <span style="color:#c0392b;font-weight:600">*</span></label>
+      <textarea id="machine" rows="3" placeholder="一行一个，例如：&#10;MK6UL5CBO22BAZVD&#10;ABCD1234EFGH5678" autocomplete="off" spellcheck="false"></textarea>
+      <div class="hint">必填。买家 ARTEX 激活页上显示的那串 16 位机器码 —— 填几个就锁几台，转发到别的机器激活会失败。</div>
+
+      <label class="seg" style="margin-top:14px">
+        <input type="checkbox" id="anyDevice">
+        <span>通用授权（不绑定设备，任何机器都能激活）</span>
+      </label>
+      <div class="hint">勾选后忽略上面的设备 ID。拿到码的人可以在任意电脑上使用 —— 只用于内部测试、演示或自用。</div>
+
+      <div class="row">
+        <label for="maxdev" style="margin:0">允许设备数</label>
+        <select id="maxdev" style="width:110px">
+          <option value="1" selected>1 台</option>
+          <option value="2">2 台</option>
+          <option value="3">3 台</option>
+          <option value="5">5 台</option>
+          <option value="10">10 台</option>
+        </select>
+        <div class="hint" style="flex:1;margin:0">选几台就能填几个 ID，超出会被拒绝。</div>
+      </div>
+
+      <label for="mac">绑定网卡标识（选填）</label>
+      <input id="mac" type="text" placeholder="12 位十六进制，例如 A1B2C3D4E5F6" autocomplete="off" maxlength="12" style="text-transform:uppercase">
+      <div class="hint">与设备 ID 一起用是双保险：设备 ID 跟着系统走（重装会变），网卡跟着硬件走（换网卡会变）。两个都填 = 复制到别的机器一定跑不起来。</div>
+
+    <div class="row">
+      <button id="btnSign" class="primary">生成授权文件</button>
+    </div>
+
+    <div id="signOut" class="result hidden"></div>
+  </section>
+
+  <!-- ② 校验区 -->
+  <section class="card">
+    <h2>校验授权</h2>
+
+    <label for="verifyInput">粘贴授权码，或选择 license.dat 文件</label>
+    <textarea id="verifyInput" placeholder="ARTEX-XXXXXXXXXXXXXXXXXXXXXXXX-xxxxxxxxxxxxxxxx"></textarea>
+    <div class="row" style="margin-top:10px">
+      <input id="verifyFile" type="file" accept=".dat,.txt,license.dat,text/plain" style="font-size:13px">
+    </div>
+    <div class="row">
+      <button id="btnVerify" class="primary">校验</button>
+    </div>
+
+    <div id="verifyOut" class="result hidden"></div>
+  </section>
+
+  <!-- ③ 签发历史 -->
+  <section class="card">
+    <h2>签发历史</h2>
+    <div id="historyBox"><div class="empty">加载中…</div></div>
+  </section>
+
+</div>
+<div id="toast"></div>
+
+<script>
+(function () {
+  "use strict";
+
+  // ── 小工具 ───────────────────────────────────────────────────
+  const $ = (id) => document.getElementById(id);
+
+  function toast(msg) {
+    const t = $("toast");
+    t.textContent = msg;
+    t.classList.add("show");
+    clearTimeout(toast._timer);
+    toast._timer = setTimeout(() => t.classList.remove("show"), 1600);
+  }
+
+  function esc(s) {
+    return String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({
+      "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+    })[c]);
+  }
+
+  // 复制：优先用 clipboard API，被拒绝（非 https / 老浏览器）就退回 execCommand
+  async function copyText(text) {
+    try {
+      await navigator.clipboard.writeText(text);
+      toast("已复制授权码");
+      return;
+    } catch (e) { /* 落下去用老办法 */ }
+    const ta = document.createElement("textarea");
+    ta.value = text;
+    ta.style.position = "fixed";
+    ta.style.opacity = "0";
+    document.body.appendChild(ta);
+    ta.select();
+    let ok = false;
+    try { ok = document.execCommand("copy"); } catch (e) { }
+    document.body.removeChild(ta);
+    toast(ok ? "已复制授权码" : "复制失败，请手动选中复制");
+  }
+
+  // 用 Blob 触发下载，文件名固定 license.dat
+  function downloadFile(content, name) {
+    const blob = new Blob([content], { type: "text/plain;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = name || "license.dat";
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1500);
+  }
+
+  // 统一 POST JSON 并解析回包
+  async function postJSON(path, body) {
+    const resp = await fetch(path, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(body)
+    });
+    if (!resp.ok) throw new Error("HTTP " + resp.status);
+    return await resp.json();
+  }
+
+  // ── 通用授权：勾选后忽略设备 ID 与台数 ─────────────────────
+  $("anyDevice").addEventListener("change", () => {
+    const on = $("anyDevice").checked;
+    $("machine").disabled = on;
+    $("maxdev").disabled = on;
+  });
+
+  // ── 天数 / 指定到期日 / 永久 三选一 ─────────────────────────
+  const daysInput = $("days");
+  const expireInput = $("expire");
+  document.querySelectorAll('input[name="mode"]').forEach((r) => {
+    r.addEventListener("change", () => {
+      const mode = document.querySelector('input[name="mode"]:checked').value;
+      daysInput.disabled = mode !== "days";
+      expireInput.disabled = mode !== "date";
+      if (mode === "days") daysInput.focus();
+      else if (mode === "date") expireInput.focus();
+    });
+  });
+
+  // ── 签发 ────────────────────────────────────────────────────
+  const signOut = $("signOut");
+  let lastSign = null; // 保存上一次签发结果，供复制/下载按钮使用
+
+  function showSignError(msg) {
+    lastSign = null;
+    signOut.className = "result err";
+    signOut.innerHTML = '<div class="title">✗ 签发失败</div><div class="kv"><span class="k">原因</span><span>' + esc(msg) + "</span></div>";
+  }
+
+  $("btnSign").addEventListener("click", async () => {
+    const btn = $("btnSign");
+    const client = $("client").value.trim();
+    if (!client) { showSignError("客户标识不能为空"); return; }
+  var anyDevice = $("anyDevice").checked;
+  var rawIds = ($("machine").value || "").toUpperCase().split(/[,;，、\s]+/).filter(Boolean);
+  var ids = rawIds.filter(function (v, i) { return rawIds.indexOf(v) === i; });
+  var mac = ($("mac").value || "").trim().toUpperCase();
+  var maxDev = parseInt($("maxdev").value, 10) || 1;
+  var machine = "";
+  if (!anyDevice) {
+    if (ids.length === 0) {
+      showSignError("设备 ID 必填：填 16 位机器码，或勾选「通用授权」");
+      return;
+    }
+    if (ids.length > maxDev) {
+      showSignError("填了 " + ids.length + " 个设备 ID，超过设定的 " + maxDev + " 台上限");
+      return;
+    }
+    for (var i = 0; i < ids.length; i++) {
+      if (ids[i].length !== 16) {
+        showSignError("设备 ID 应为 16 位（" + ids[i] + " 是 " + ids[i].length + " 位）");
+        return;
+      }
+    }
+    machine = ids.join(",");
+  }
+  if (mac && !/^[0-9A-F]{12}$/.test(mac)) {
+    showSignError("网卡标识应为 12 位十六进制（当前 " + mac + "）");
+    return;
+  }
+    if (/[|\-]/.test(client)) { showSignError("客户标识不能包含 - 或 |"); return; }
+
+    const mode = document.querySelector('input[name="mode"]:checked').value;
+    const body = { client: client };
+    body.machine = machine;
+    body.mac = mac;
+    body.max_devices = maxDev;
+    body.any_device = anyDevice;
+    if (mode === "never") {
+      body.expire = "never";
+    } else if (mode === "days") {
+      const d = parseInt(daysInput.value, 10);
+      if (!d || d <= 0) { showSignError("天数必须大于 0"); return; }
+      body.days = d;
+    } else {
+      if (!expireInput.value) { showSignError("请选择到期日"); return; }
+      body.expire = expireInput.value;
+    }
+
+    btn.disabled = true;
+    btn.textContent = "生成中…";
+    try {
+      const r = await postJSON("/api/sign", body);
+      if (!r.ok) { showSignError(r.error || "未知错误"); return; }
+
+      lastSign = r;
+      signOut.className = "result ok";
+      let html = '<div class="title">✓ 已生成授权码</div>' +
+        '<div class="kv"><span class="k">客户</span><span>' + esc(r.client) + "</span></div>" +
+        '<div class="kv"><span class="k">到期</span><span>' + esc(r.expires) + "（当天全天有效）</span></div>" +
+        (r.machine ? '<div class="kv"><span class="k">绑定设备</span><span>' + esc(r.machine) + "</span></div>" : "") +
+        (r.mac ? '<div class="kv"><span class="k">绑定网卡</span><span>' + esc(r.mac) + "</span></div>" : "") +
+        '<div class="code" id="signCode">' + esc(r.code) + "</div>" +
+        '<div class="actions">' +
+        '<button class="sm" id="btnCopySign">复制授权码</button>' +
+        '<button class="sm" id="btnDlSign">下载 license.dat</button>' +
+        "</div>";
+      if (r.warning) html += '<div class="hint" style="color:#b42318;margin-top:8px">⚠ ' + esc(r.warning) + "</div>";
+      signOut.innerHTML = html;
+      $("btnCopySign").addEventListener("click", () => copyText(r.code));
+      $("btnDlSign").addEventListener("click", () => downloadFile(r.file, "license.dat"));
+
+      loadHistory(); // 新记录马上出现在表格里
+      toast("签发成功：" + r.client);
+    } catch (e) {
+      showSignError("请求失败：" + e.message);
+    } finally {
+      btn.disabled = false;
+      btn.textContent = "生成授权文件";
+    }
+  });
+
+  // ── 校验 ────────────────────────────────────────────────────
+  const verifyOut = $("verifyOut");
+
+  $("verifyFile").addEventListener("change", async (ev) => {
+    const f = ev.target.files && ev.target.files[0];
+    if (!f) return;
+    try {
+      $("verifyInput").value = await f.text();
+      toast("已读入文件：" + f.name);
+    } catch (e) {
+      toast("读文件失败：" + e.message);
+    }
+  });
+
+  $("btnVerify").addEventListener("click", async () => {
+    const btn = $("btnVerify");
+    const raw = $("verifyInput").value.trim();
+    if (!raw) {
+      verifyOut.className = "result err";
+      verifyOut.innerHTML = '<div class="title">✗ 校验失败</div><div class="kv"><span class="k">原因</span><span>请先粘贴授权码或选择 license.dat</span></div>';
+      return;
+    }
+    // 一行纯码就按 code 传，多行（授权文件全文）按 content 传
+    const body = raw.indexOf("\n") >= 0 ? { content: $("verifyInput").value } : { code: raw };
+
+    btn.disabled = true;
+    btn.textContent = "校验中…";
+    try {
+      const r = await postJSON("/api/verify", body);
+      if (!r.ok) {
+        verifyOut.className = "result err";
+        verifyOut.innerHTML = '<div class="title">✗ 校验失败</div><div class="kv"><span class="k">原因</span><span>' + esc(r.error || "未知错误") + "</span></div>";
+        return;
+      }
+      verifyOut.className = "result ok";
+      verifyOut.innerHTML = '<div class="title">✓ 有效</div>' +
+        '<div class="kv"><span class="k">客户</span><span>' + esc(r.client) + "</span></div>" +
+        '<div class="kv"><span class="k">到期</span><span>' + esc(r.expires) + "</span></div>" +
+        '<div class="kv"><span class="k">机器码</span><span>' + (r.machine ? esc(r.machine) : "（不绑定）") + "</span></div>";
+    } catch (e) {
+      verifyOut.className = "result err";
+      verifyOut.innerHTML = '<div class="title">✗ 校验失败</div><div class="kv"><span class="k">原因</span><span>请求失败：' + esc(e.message) + "</span></div>";
+    } finally {
+      btn.disabled = false;
+      btn.textContent = "校验";
+    }
+  });
+
+  // ── 签发历史 ────────────────────────────────────────────────
+  let historyItems = [];
+
+  async function loadHistory() {
+    const box = $("historyBox");
+    try {
+      const resp = await fetch("/api/history");
+      const r = await resp.json();
+      if (r.ok === false) { box.innerHTML = '<div class="empty">读取历史失败：' + esc(r.error) + "</div>"; return; }
+      historyItems = r.items || [];
+    } catch (e) {
+      box.innerHTML = '<div class="empty">读取历史失败：' + esc(e.message) + "</div>";
+      return;
+    }
+
+    if (!historyItems.length) {
+      box.innerHTML = '<div class="empty">还没有签发记录。签发成功后会自动记在这里（licenses.json）。</div>';
+      return;
+    }
+
+    let html = "<table><thead><tr><th>客户</th><th>到期</th><th>签发时间</th><th>授权码</th><th>操作</th></tr></thead><tbody>";
+    historyItems.forEach((it, i) => {
+      html += "<tr>" +
+        "<td>" + esc(it.client) + "</td>" +
+        "<td>" + esc(it.expires) + "</td>" +
+        "<td>" + esc(it.issued_at) + "</td>" +
+        '<td class="mono">' + esc(it.code) + "</td>" +
+        "<td>" +
+        '<button class="sm" data-copy="' + i + '">复制</button> ' +
+        '<button class="sm" data-dl="' + i + '">下载</button> ' +
+        '<button class="sm danger" data-del="' + i + '">删除</button>' +
+        "</td></tr>";
+    });
+    html += "</tbody></table>";
+    box.innerHTML = html;
+
+    box.querySelectorAll("button[data-copy]").forEach((b) => {
+      b.addEventListener("click", () => copyText(historyItems[+b.dataset.copy].code));
+    });
+    box.querySelectorAll("button[data-dl]").forEach((b) => {
+      b.addEventListener("click", () => {
+        const it = historyItems[+b.dataset.dl];
+        downloadFile(it.file, "license.dat");
+      });
+    });
+    box.querySelectorAll("button[data-del]").forEach((b) => {
+      b.addEventListener("click", async () => {
+        const it = historyItems[+b.dataset.del];
+        // 说清楚只删台账，避免有人以为会给客户停用
+        const msg = "删除这条签发记录？\n\n客户：" + it.client +
+                    "\n签发：" + it.issued_at +
+                    "\n\n只删本地台账。客户手上的授权码仍然有效，不会因此失效。";
+        if (!confirm(msg)) return;
+        b.disabled = true;
+        try {
+          const resp = await fetch("/api/history/delete", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ code: it.code }),
+          });
+          const j = await resp.json();
+          if (j.ok === false) { alert("删除失败：" + j.error); b.disabled = false; return; }
+          await loadHistory();
+        } catch (e) {
+          alert("删除失败：" + e.message);
+          b.disabled = false;
+        }
+      });
+    });
+  }
+
+  loadHistory();
+})();
+</script>
+</body>
+</html>

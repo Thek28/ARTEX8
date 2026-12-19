@@ -1,0 +1,666 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+
+/* Theme preset styles: these override CSS variables based on the selected data-theme-preset */
+@import "../styles/presets/brutalist.css";
+@import "../styles/presets/soft-pop.css";
+@import "../styles/presets/tangerine.css";
+@import "../styles/presets/ops.css";
+@import "../styles/presets/neon.css";
+@import "../styles/presets/graphite.css";
+@import "../styles/presets/skins.css";
+@import "../styles/presets/textures.css";
+@import "../styles/presets/claude.css";
+
+@custom-variant dark (&:is(.dark *));
+
+/* 原生控件跟随主题：<select> 的 <option> 下拉、滚动条、日期选择器这些
+   由浏览器/系统渲染的部分，CSS 管不到具体颜色，但 color-scheme 能告诉
+   浏览器"当前是深色还是浅色"。不设的话，暗色主题下点开下拉框会闪一个
+   中性灰 (#121212) 的列表，在暖黑背景上很突兀。 */
+html {
+  color-scheme: light;
+}
+html.dark {
+  color-scheme: dark;
+}
+
+@theme inline {
+  --radius-sm: calc(var(--radius) - 4px);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+  --radius-2xl: calc(var(--radius) + 8px);
+  --radius-3xl: calc(var(--radius) + 12px);
+  --radius-4xl: calc(var(--radius) + 16px);
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-ring: var(--sidebar-ring);
+  --font-heading: var(--font-sans);
+  --font-sans: var(--font-sans);
+}
+
+/* Default theme styles (used when no data-theme-preset is set or when 'default' is selected).
+These serve as the fallback; there is no separate default.css file. */
+:root {
+  --radius: 4px;  /* DeepAudit: 小圆角，终端风 */
+  --card: #ffffff;
+  --card-foreground: #141413;
+  --popover: #ffffff;
+  --popover-foreground: #141413;
+  --primary: #ff6b2c;
+  --primary-foreground: oklch(0.985 0 0);
+  --secondary: #f5f0e8;
+  --secondary-foreground: oklch(0.205 0 0);
+  --muted: #efe9de;
+  --muted-foreground: #6c6a64;
+  --accent: #e8e0d2;
+  --accent-foreground: oklch(0.205 0 0);
+  --destructive: #df2c2c;
+  --border: #e6dfd8;
+  --input: #e6dfd8;
+  --ring: #ff6b2c;
+  --chart-1: oklch(0.87 0 0);
+  --chart-2: oklch(0.556 0 0);
+  --chart-3: oklch(0.439 0 0);
+  --chart-4: oklch(0.371 0 0);
+  --chart-5: oklch(0.269 0 0);
+  --sidebar: oklch(0.985 0 0);
+  --sidebar-foreground: oklch(0.145 0 0);
+  --sidebar-primary: oklch(0.205 0 0);
+  --sidebar-primary-foreground: oklch(0.985 0 0);
+  --sidebar-accent: oklch(0.97 0 0);
+  --sidebar-accent-foreground: oklch(0.205 0 0);
+  --sidebar-border: oklch(0.922 0 0);
+  --sidebar-ring: oklch(0.708 0 0);
+
+  /* fonts */
+  --font-sans: var(--font-geist);
+  --font-mono: var(--font-geist-mono);
+  --background: #faf9f5;
+  --foreground: #141413;
+}
+
+.dark {
+  /* ===== DeepAudit 终端风 =====
+     纯黑底 + 橙色主色 + 4px 小圆角 + 霓虹 glow。
+     原 ARTEX 是暖黑 #0f0e0d + 白 primary，观感偏「暖灰仪表盘」；
+     这里改成纯黑 + 橙，贴近 Cyberpunk Terminal。 */
+  --background: #000000;
+  --foreground: #fafafa;
+  --card: #080808;
+  --card-foreground: #fafafa;
+  --popover: #050505;
+  --popover-foreground: #fafafa;
+  --primary: #ff6b2c;
+  --primary-foreground: #ffffff;
+  --secondary: #0ea5e9;
+  --secondary-foreground: #ffffff;
+  --muted: #121212;
+  --muted-foreground: #a1a1a1;
+  --accent: #a855f7;
+  --accent-foreground: #ffffff;
+  --destructive: #ef4444;
+  --destructive-foreground: #ffffff;
+  --warning: #f59e0b;
+  --warning-foreground: #0a0a0a;
+  --success: #22c55e;
+  --success-foreground: #0a0a0a;
+  --border: #262626;
+  --input: #121212;
+  --ring: #ff6b2c;
+  --chart-1: #ff6b2c;
+  --chart-2: #0ea5e9;
+  --chart-3: #a855f7;
+  --chart-4: #22c55e;
+  --chart-5: #f59e0b;
+  --sidebar: #050505;
+  --sidebar-foreground: #e5e5e5;
+  --sidebar-primary: #ff6b2c;
+  --sidebar-primary-foreground: #ffffff;
+  --sidebar-accent: #141414;
+  --sidebar-accent-foreground: #ff6b2c;
+  --sidebar-border: #1f1f1f;
+  --sidebar-ring: #ff6b2c;
+  /* 霓虹 glow */
+  --glow-primary: 0 0 20px rgba(255, 107, 44, 0.25), 0 0 40px rgba(255, 107, 44, 0.1);
+  --glow-success: 0 0 20px rgba(34, 197, 94, 0.25), 0 0 40px rgba(34, 197, 94, 0.1);
+  --glow-accent: 0 0 20px rgba(168, 85, 247, 0.25), 0 0 40px rgba(168, 85, 247, 0.1);
+  --glow-cyan: 0 0 20px rgba(14, 165, 233, 0.25), 0 0 40px rgba(14, 165, 233, 0.1);
+  --glow-red: 0 0 20px rgba(239, 68, 68, 0.25), 0 0 40px rgba(239, 68, 68, 0.1);
+  --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.6);
+  --shadow-md: 0 4px 12px rgba(0, 0, 0, 0.5);
+  --shadow-lg: 0 8px 24px rgba(0, 0, 0, 0.6);
+  --shadow-focus: 0 0 0 2px rgba(255, 107, 44, 0.4);
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+
+  body {
+    @apply bg-background text-foreground;
+    font-family: var(--font-sans), system-ui, sans-serif;
+  }
+  html {
+    @apply font-sans;
+  }
+}
+
+/* 状态/严重度令牌的「全局默认值」。
+   neon.css 里有一组霓虹版（只在该 preset 下生效）；这里给的是与其它主题
+   （brutalist/ops/soft-pop/tangerine）视觉接近的常规色，让 lib/status.ts
+   的 toneClasses 在任何 preset 下都有值可取 —— 切到 neon 时自动变霓虹。
+
+   亮/暗底对文字亮度的需求相反：亮底要够深（对比度），暗底要够亮（可见性）。
+   所以 :root 放深色版（亮色主题用），.dark 放亮色版（暗色主题用）。 */
+:root {
+  --severity-critical: #df2c2c;
+  --severity-high: #e16d47;
+  --severity-medium: #e2a609;
+  --severity-low: #4cc9b0;
+  --severity-info: #8e8b82;
+
+  --status-running: #4cc9b0;
+  --status-success: #4cc969;
+  --status-failed: #df2c2c;
+  --status-paused: #e2a609;
+  --status-idle: #a09d96;
+}
+
+.dark {
+  --severity-critical: #df2c2c;
+  --severity-high: #e16d47;
+  --severity-medium: #e2a609;
+  --severity-low: #4cc9b0;
+  --severity-info: #a09d96;
+
+  --status-running: #4cc9b0;
+  --status-success: #4cc969;
+  --status-failed: #df2c2c;
+  --status-paused: #e2a609;
+  --status-idle: #a09d96;
+}
+
+/* 侧栏导航配色。
+     图标  常态就按分组着色（--navc），hover 再提亮一档
+     文字  保持中性灰，靠 opacity 区分主次
+
+   为什么只染图标不染文字：整行彩色会让左侧栏变成一串彩虹，选中态那点
+   橙色强调反而被淹掉；图标上色已经够区分类型了。 */
+.nav-idle-txt {
+  color: var(--sidebar-foreground);
+  opacity: 0.82;
+  transition: color .16s ease, opacity .16s ease;
+}
+.nav-idle-ico {
+  /* --navc 由 NavLinkIcon 按 item.color 注入；没有配色的项回落到前景色 */
+  color: var(--navc, var(--sidebar-foreground));
+  opacity: 0.9;
+  transition: color .16s ease, opacity .16s ease, filter .16s ease;
+}
+.group\/menu-button:hover .nav-idle-txt {
+  color: var(--foreground);
+  opacity: 1;
+}
+.group\/menu-button:hover .nav-idle-ico {
+  color: var(--navc, var(--foreground));
+  opacity: 1;
+  filter: brightness(1.2);
+}
+
+/* 亮色主题下这些霓虹色压在白底上偏淡，压深一档保证看得清 */
+:root:not(.dark) .nav-idle-ico {
+  filter: brightness(0.8) saturate(1.1);
+}
+
+/* 选中态：文字用前景色（暗色下是 #faf9f5，亮色下是 #141413），
+   不用 --navc —— 参考仓库的 .sidebar-link.active 是 color:#fff。 */
+.nav-active-txt,
+.nav-active-ico {
+  color: var(--foreground);
+  opacity: 1;
+  font-weight: 600;
+}
+
+/* 顺带把亮色下快速开始按钮的滤镜也去掉 —— 现在按钮文字/边框走的是
+   主题色，不需要再压深。下面只保留兼容老规则的空块位置由后续规则覆盖。 */
+
+/* 亮色下快速开始的彩色模式按钮整体压深：70% 不透明的霓虹色在白底上偏淡，
+   用滤镜统一把边框/文字/图标压深一档，暗色下不动。 */
+:root:not(.dark) .qs-mode-btn {
+  filter: saturate(1.25) brightness(0.8);
+}
+
+@layer utilities {
+  [data-theme-preset]:not([data-theme-preset="default"]) .shadow-2xs {
+    box-shadow: var(--shadow-2xs);
+  }
+
+  [data-theme-preset]:not([data-theme-preset="default"]) .shadow-xs {
+    box-shadow: var(--shadow-xs);
+  }
+
+  [data-theme-preset]:not([data-theme-preset="default"]) .shadow-sm {
+    box-shadow: var(--shadow-sm);
+  }
+
+  [data-theme-preset]:not([data-theme-preset="default"]) .shadow {
+    box-shadow: var(--shadow);
+  }
+
+  [data-theme-preset]:not([data-theme-preset="default"]) .shadow-md {
+    box-shadow: var(--shadow-md);
+  }
+
+  [data-theme-preset]:not([data-theme-preset="default"]) .shadow-lg {
+    box-shadow: var(--shadow-lg);
+  }
+
+  [data-theme-preset]:not([data-theme-preset="default"]) .shadow-xl {
+    box-shadow: var(--shadow-xl);
+  }
+
+  [data-theme-preset]:not([data-theme-preset="default"]) .shadow-2xl {
+    box-shadow: var(--shadow-2xl);
+  }
+
+  html[data-font="inter"] body {
+    --font-sans: var(--font-inter);
+  }
+  html[data-font="notoSans"] body {
+    --font-sans: var(--font-noto-sans);
+  }
+  html[data-font="nunitoSans"] body {
+    --font-sans: var(--font-nunito-sans);
+  }
+  html[data-font="figtree"] body {
+    --font-sans: var(--font-figtree);
+  }
+  html[data-font="roboto"] body {
+    --font-sans: var(--font-roboto);
+  }
+  html[data-font="geist"] body {
+    --font-sans: var(--font-geist);
+  }
+  /* Claude 用纯系统字体栈 —— 零 webfont 下载，字形跟目标机器的原生渲染一致。
+     这是那个项目 DESIGN.md 的原定做法：中文走 Noto Sans CJK SC → 微软雅黑 →
+     苹方，西文走 -apple-system → Segoe UI。代价是不同系统字形略有差异。 */
+  html[data-font="claude"] body {
+    --font-sans: "Noto Sans CJK SC", "Noto Sans SC", "Microsoft YaHei", "PingFang SC",
+      -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    --font-heading: "Noto Sans CJK SC", "Noto Sans SC", "Microsoft YaHei", "PingFang SC",
+      system-ui, sans-serif;
+    --font-mono: ui-monospace, "Cascadia Mono", "Segoe UI Mono", Consolas, monospace;
+  }
+  html[data-font="raleway"] body {
+    --font-sans: var(--font-raleway);
+  }
+  html[data-font="dmSans"] body {
+    --font-sans: var(--font-dm-sans);
+  }
+  html[data-font="publicSans"] body {
+    --font-sans: var(--font-public-sans);
+  }
+  html[data-font="outfit"] body {
+    --font-sans: var(--font-outfit);
+  }
+  html[data-font="geistMono"] body {
+    --font-sans: var(--font-geist-mono);
+  }
+  html[data-font="geistPixelSquare"] body {
+    --font-sans: var(--font-geist-pixel-square);
+  }
+  html[data-font="jetBrainsMono"] body {
+    --font-sans: var(--font-jetbrains-mono);
+  }
+  html[data-font="notoSerif"] body {
+    --font-sans: var(--font-noto-serif);
+  }
+  html[data-font="robotoSlab"] body {
+    --font-sans: var(--font-roboto-slab);
+  }
+  html[data-font="merriweather"] body {
+    --font-sans: var(--font-merriweather);
+  }
+  html[data-font="lora"] body {
+    --font-sans: var(--font-lora);
+  }
+  html[data-font="playfairDisplay"] body {
+    --font-sans: var(--font-playfair-display);
+  }
+}
+
+html {
+  overscroll-behavior: none;
+}
+
+.disable-transitions * {
+  transition: none !important;
+}
+
+[data-print-root] {
+  display: none;
+}
+
+@media print {
+  @page {
+    size: Letter;
+    margin: 0;
+  }
+
+  html,
+  body {
+    width: 8.5in !important;
+    height: 11in !important;
+    margin: 0 !important;
+    overflow: hidden !important;
+  }
+
+  body > *:not([data-print-root]) {
+    display: none !important;
+  }
+
+  [data-print-root] {
+    display: block !important;
+    width: 8.5in !important;
+    height: 11in !important;
+    margin: 0 !important;
+    overflow: hidden !important;
+    background: white !important;
+  }
+
+  [data-print-root] [data-print-paper] {
+    width: 8.5in !important;
+    height: 11in !important;
+    margin: 0 !important;
+    box-shadow: none !important;
+  }
+
+  [data-print-root] [data-print-paper],
+  [data-print-root] [data-print-paper] * {
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+}
+
+/* ── 卡片标题下划线（DeepAudit 风格）─────────────────────────────
+   参考仓库的每个卡片标题下面都有一条 40px 宽的 primary 细线。它承担
+   「分区」的视觉职责，比加边框更轻。
+
+   为什么用 CSS 而不是改组件：仪表盘的卡片没走 CardTitle，是直接在
+   CardHeader 里写 div（比如「活跃任务」「确认发现」那些），改组件管不到。
+   这里用 [data-slot=card-header] > 第一个块级子元素 命中标题行，
+   覆盖所有卡片，不用逐个改 35 个页面。 */
+
+/* 统计卡片（标题下面紧跟着大数字的那种）不要下划线 —— 那类卡片
+   标题只是个小标签，加线反而拥挤。用 :has 检测同层是否有大字号元素。 */
+
+
+/* ── 字体：系统字体 ─────────────────────────────────────────────
+   之前抄 DeepAudit 的 ArkPixel 像素字体（标题/数字/菜单/代码全走它），
+   实际看下来中文字形发虚、读起来累，已还原为系统字体。
+
+   字体文件仍留在 web/public/fonts/（OFL-1.1），要再试的话把下面这段
+   注释解开即可：
+     @font-face { font-family:"ArkPixel"; src:url("/fonts/ark-pixel-12px-monospaced-zh_cn.ttf.woff2") format("woff2"); font-display:swap; }
+     :root { --font-pixel:"ArkPixel", ui-monospace, monospace; }
+     [data-slot="card-title"], .tabular-nums, code, pre, kbd { font-family: var(--font-pixel); }
+*/
+
+
+/* ═══════════════════════════════════════════════════════════════
+   DeepAudit 风格补充样式
+   ═══════════════════════════════════════════════════════════════ */
+
+/* ── 1. 卡片标题下橙色短线（招牌细节）─────────────────────────
+   实测 DOM：标题用的是 CardTitle（div[data-slot=card-title]），
+   它自带的 Tailwind after:* 类没编译出 content，所以看不见。
+   这里用纯 CSS 直接给 ::after，不依赖 Tailwind。 */
+[data-slot="card-title"]::after {
+  content: "";
+  display: block;
+  width: 40px;
+  height: 2px;
+  margin-top: 6px;
+  background: var(--primary);
+  border-radius: 1px;
+}
+/* 统计卡片的标题（StatCard 里的小标签）不需要线 —— 那类卡片数字才是主角 */
+[data-slot="card-header"] > .flex > span.text-\[11px\]::after {
+  display: none;
+}
+
+/* ── 2. 侧边栏右边界线（跟内容区分开）───────────────────────── */
+[data-slot="sidebar"],
+[data-sidebar="sidebar"],
+aside[data-state] {
+  border-right: 1px solid var(--border);
+}
+
+/* ── 3. glow 光晕：只给少数关键元素，多了会吵 ────────────────── */
+/* 主按钮（橙色实心） */
+.bg-primary:not(.text-primary-foreground\/0),
+button.bg-primary {
+  box-shadow: 0 0 16px -4px color-mix(in oklab, var(--primary) 60%, transparent);
+}
+/* 侧边栏选中项 */
+[data-sidebar="menu-button"][data-active="true"],
+[data-slot="sidebar-menu-button"][data-active="true"] {
+  box-shadow: inset 2px 0 0 0 var(--primary),
+              0 0 12px -6px color-mix(in oklab, var(--primary) 50%, transparent);
+}
+
+/* ── 4. 卡片在 hover 时边框微微提亮（DeepAudit 有这个交互）──── */
+[data-slot="card"] {
+  transition: border-color .18s ease, box-shadow .18s ease;
+}
+[data-slot="card"]:hover {
+  border-color: color-mix(in oklab, var(--primary) 22%, var(--border));
+}
+
+/* ── 5. 滚动条（深色终端风，默认滚动条在纯黑上很跳）─────────── */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: #2a2a2a transparent;
+}
+*::-webkit-scrollbar { width: 8px; height: 8px; }
+*::-webkit-scrollbar-track { background: transparent; }
+*::-webkit-scrollbar-thumb {
+  background: #2a2a2a;
+  border-radius: 4px;
+}
+*::-webkit-scrollbar-thumb:hover { background: #3a3a3a; }
+
+/* ── 6. 选中文字 / 焦点环统一成主色 ──────────────────────────── */
+::selection {
+  background: color-mix(in oklab, var(--primary) 35%, transparent);
+  color: #fff;
+}
+:focus-visible {
+  outline: 2px solid color-mix(in oklab, var(--primary) 70%, transparent);
+  outline-offset: 1px;
+}
+
+/* ── 7. 链接 hover 走主色 ───────────────────────────────────── */
+a:hover { color: color-mix(in oklab, var(--primary) 85%, white); }
+
+/* ── 8. 表格：表头底色 + 分隔线统一 ─────────────────────────── */
+thead tr { border-bottom: 1px solid var(--border); }
+tbody tr { border-bottom: 1px solid color-mix(in oklab, var(--border) 60%, transparent); }
+tbody tr:hover { background: color-mix(in oklab, var(--primary) 5%, transparent); }
+
+/* ── 9. 输入框：聚焦时边框走主色 ────────────────────────────── */
+input:focus, textarea:focus, select:focus {
+  border-color: color-mix(in oklab, var(--primary) 60%, var(--border)) !important;
+}
+
+
+/* ═══════════════════════════════════════════════════════════════
+   侧边栏选中态 —— 精确对齐 DeepAudit  sidebar-active-fix
+   ═══════════════════════════════════════════════════════════════
+   对比参考截图，原来差三点：
+     ① 底色太实：ARTEX 用 primary 34% 混合 → 一块饱和棕；
+        DeepAudit 是很淡的橙透明，能透出底层黑
+     ② 缺橙色细边框：DeepAudit 选中项有一圈 1px 橙边
+     ③ 图标不跟色：ARTEX 选中时图标仍是白色，DeepAudit 图标转橙
+   左竖条从 inset box-shadow 改成 border-left —— 前者会被圆角裁掉。 */
+
+/* 命中 shadcn sidebar 的两种属性写法 */
+[data-sidebar="menu-button"][data-active="true"],
+[data-slot="sidebar-menu-button"][data-active="true"],
+[data-sidebar="menu-button"][aria-current="page"],
+[data-slot="sidebar-menu-button"][aria-current="page"] {
+  background: color-mix(in oklab, var(--primary) 14%, transparent) !important;
+  border: 1px solid color-mix(in oklab, var(--primary) 55%, transparent) !important;
+  border-left: 3px solid var(--primary) !important;
+  box-shadow: 0 0 12px -6px color-mix(in oklab, var(--primary) 55%, transparent) !important;
+  border-radius: 4px !important;
+}
+
+/* 选中时图标保持自己的分组色，不强制转橙。
+   橙色已经由「淡橙底 + 橙边框 + 左竖条 + 白色文字」表达，图标再转橙就和左边
+   那条竖条糊成一片，也丢了「这组是什么类型」的信息。 */
+[data-sidebar="menu-button"][data-active="true"] svg,
+[data-slot="sidebar-menu-button"][data-active="true"] svg,
+[data-sidebar="menu-button"][aria-current="page"] svg,
+[data-slot="sidebar-menu-button"][aria-current="page"] svg {
+  color: var(--navc, var(--primary)) !important;
+}
+[data-sidebar="menu-button"][data-active="true"] span,
+[data-slot="sidebar-menu-button"][data-active="true"] span,
+[data-sidebar="menu-button"][aria-current="page"] span,
+[data-slot="sidebar-menu-button"][aria-current="page"] span {
+  color: #fff !important;
+}
+
+/* 未选中项：hover 时也带一点橙，但比选中态弱 */
+[data-sidebar="menu-button"]:hover:not([data-active="true"]),
+[data-slot="sidebar-menu-button"]:hover:not([data-active="true"]) {
+  background: color-mix(in oklab, var(--primary) 7%, transparent) !important;
+}
+
+
+/* ═══════════════════════════════════════════════════════════════
+   多彩配色补充 —— 原界面几乎只有灰+橙，太单一
+   ═══════════════════════════════════════════════════════════════
+   参考 DeepAudit 的做法：主色只用在「当前焦点」上，
+   其余元素用一套固定色环（青/紫/绿/琥珀/玫红）区分类型，
+   这样一屏能看出层次，而不是一片灰。 */
+
+/* ── 卡片标题前的图标：给它们各自上色 ─────────────────────── */
+/* 用 nth-child 轮转五色，避免逐个改 35 个页面 */
+[data-slot="card-header"] svg,
+[data-slot="card-title"] svg {
+  color: color-mix(in oklab, var(--primary) 85%, white);
+}
+
+/* ── Badge：按语义上色（severity / status）───────────────────── */
+/* 严重 / 高危 */
+.badge-critical,
+[data-severity="critical"] {
+  background: color-mix(in oklab, #ef4444 16%, transparent) !important;
+  border-color: color-mix(in oklab, #ef4444 45%, transparent) !important;
+  color: #fca5a5 !important;
+}
+/* 中危 */
+[data-severity="medium"] {
+  background: color-mix(in oklab, #f59e0b 16%, transparent) !important;
+  border-color: color-mix(in oklab, #f59e0b 45%, transparent) !important;
+  color: #fcd34d !important;
+}
+/* 低危 */
+[data-severity="low"] {
+  background: color-mix(in oklab, #0ea5e9 16%, transparent) !important;
+  border-color: color-mix(in oklab, #0ea5e9 45%, transparent) !important;
+  color: #7dd3fc !important;
+}
+/* 已验证 / 成功 */
+[data-status="verified"],
+[data-status="done"] {
+  background: color-mix(in oklab, #22c55e 16%, transparent) !important;
+  border-color: color-mix(in oklab, #22c55e 45%, transparent) !important;
+  color: #86efac !important;
+}
+
+/* ── 图表：五色环，别用默认灰阶 ─────────────────────────────── */
+.recharts-cartesian-grid line {
+  stroke: color-mix(in oklab, var(--border) 70%, transparent) !important;
+}
+.recharts-text {
+  fill: var(--muted-foreground) !important;
+  font-size: 10px;
+}
+
+/* ── 进度条：走主色渐变 ─────────────────────────────────────── */
+[role="progressbar"] > div,
+.progress > div {
+  background: linear-gradient(90deg,
+    color-mix(in oklab, var(--primary) 70%, transparent),
+    var(--primary)) !important;
+}
+
+/* ── 侧边栏分组标题：给一点点色 ─────────────────────────────── */
+[data-sidebar="group-label"],
+[data-slot="sidebar-group-label"] {
+  color: color-mix(in oklab, var(--primary) 55%, var(--muted-foreground)) !important;
+  letter-spacing: 0.08em;
+}
+
+/* ── 顶栏：右侧状态区加一条极淡的主色底，跟内容区区分 ────────── */
+header, [role="banner"] {
+  border-bottom: 1px solid var(--border);
+  background: color-mix(in oklab, #000 92%, var(--primary));
+}
+
+/* ── 分隔线：略带主色，纯灰会显得脏 ─────────────────────────── */
+hr, [role="separator"] {
+  border-color: color-mix(in oklab, var(--primary) 12%, var(--border));
+}
+
+/* ── 侧边栏滚动条：菜单 32 项一屏放不下（约 1300px vs 容器 990px），
+   默认 8px 灰条在纯黑侧栏上太抢眼，收成 4px 主色细条 ─────────────── */
+[data-sidebar="content"]::-webkit-scrollbar {
+  width: 4px;
+}
+[data-sidebar="content"]::-webkit-scrollbar-track {
+  background: transparent;
+}
+[data-sidebar="content"]::-webkit-scrollbar-thumb {
+  background: color-mix(in oklab, var(--primary) 32%, transparent);
+  border-radius: 2px;
+}
+[data-sidebar="content"]::-webkit-scrollbar-thumb:hover {
+  background: color-mix(in oklab, var(--primary) 60%, transparent);
+}
+

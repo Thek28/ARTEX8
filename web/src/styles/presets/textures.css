@@ -1,0 +1,235 @@
+/* ==========================================================================
+   整体界面背景材质（v2）
+   上一版只给 body 上纹理，被内容区的不透明底盖住了，等于没有。
+   这一版把材质铺到「整套界面」：侧栏 + 顶栏 + 内容区 + （半透明）卡片，
+   让整屏是同一块材料，而不是"卡片浮在纯色上"。
+
+   每套方案只定义 --tex（纹理图层）与 --tex-base（底色），
+   共享规则负责把它刷到各层，并让卡片半透明透出一点纹理。
+   卡片文字仍在实色层上（82% 不透明 + 2px 模糊），对比度不受影响。
+   ========================================================================== */
+
+/* ---------- 共享：把材质刷到各层 ---------- */
+.dark:root[data-bg] body,
+.dark:root[data-bg] [data-slot="sidebar-inset"],
+.dark:root[data-bg] [data-sidebar="sidebar"],
+.dark:root[data-bg] [data-slot="sidebar-inset"] > header {
+  background-color: var(--background) !important;
+  background-image: var(--tex) !important;
+  background-attachment: fixed;
+  background-size: var(--tex-size, auto);
+}
+
+/* 顶栏再压一层暗，保证标题栏文字清晰 */
+.dark:root[data-bg] [data-slot="sidebar-inset"] > header {
+  background-blend-mode: normal;
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.05) inset, 0 1px 12px rgba(0, 0, 0, 0.35);
+}
+
+/* 卡片：半透明 + 轻模糊，透出底纹，但文字仍在实色层上 */
+.dark:root[data-bg] [data-slot="card"] {
+  background-color: color-mix(in oklab, var(--card) 90%, transparent) !important;
+  backdrop-filter: blur(3px) saturate(115%);
+  -webkit-backdrop-filter: blur(3px) saturate(115%);
+  border-color: rgba(255, 255, 255, 0.09) !important;
+}
+.dark:root[data-bg] [data-slot="card"]:hover {
+  border-color: rgba(255, 255, 255, 0.14) !important;
+}
+
+/* 输入框、表格行也做成"嵌在材质里"的薄层 */
+.dark:root[data-bg] [data-slot="input"],
+.dark:root[data-bg] [data-slot="textarea"],
+.dark:root[data-bg] [data-slot="select-trigger"] {
+  background-color: color-mix(in oklab, var(--card) 82%, transparent) !important;
+  backdrop-filter: blur(2px);
+}
+.dark:root[data-bg] [data-slot="table-row"]:hover {
+  background-color: rgba(255, 255, 255, 0.035);
+}
+
+/* ==========================================================================
+   A · 织纹布面
+   ========================================================================== */
+.dark:root[data-bg="linen"] {
+  --tex-base: #101114;
+  --tex: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='3'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)' opacity='0.10'/%3E%3C/svg%3E"),
+    repeating-linear-gradient(45deg, rgba(255, 255, 255, 0.045) 0 1px, transparent 1px 3px),
+    repeating-linear-gradient(-45deg, rgba(0, 0, 0, 0.38) 0 1px, transparent 1px 3px),
+    radial-gradient(900px 520px at 78% -12%, rgba(226, 55, 61, 0.10), transparent 62%),
+    radial-gradient(700px 420px at 4% 106%, rgba(120, 60, 40, 0.10), transparent 60%);
+  --tex-size: auto, auto, auto, auto, auto;
+}
+
+/* ==========================================================================
+   B · 拉丝金属
+   ========================================================================== */
+.dark:root[data-bg="brushed"] {
+  --tex-base: #0e0f11;
+  --tex: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='n2'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.02 1.4' numOctaves='4'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='300' height='300' filter='url(%23n2)' opacity='0.14'/%3E%3C/svg%3E"),
+    repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.05) 0 1px, transparent 1px 2px),
+    linear-gradient(180deg, rgba(255, 255, 255, 0.06), transparent 42%),
+    radial-gradient(1000px 420px at 50% -18%, rgba(226, 55, 61, 0.08), transparent 66%);
+}
+
+/* ==========================================================================
+   C · 大理石
+   ========================================================================== */
+.dark:root[data-bg="marble"] {
+  --tex-base: #0f1013;
+  --tex: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='420' height='420'%3E%3Cfilter id='m'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.006' numOctaves='5' seed='7'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='420' height='420' filter='url(%23m)' opacity='0.14'/%3E%3C/svg%3E"),
+    radial-gradient(900px 560px at 84% -14%, rgba(226, 55, 61, 0.09), transparent 64%),
+    radial-gradient(760px 460px at 2% 108%, rgba(90, 50, 40, 0.12), transparent 62%);
+}
+
+/* ==========================================================================
+   D · 磨砂雾面
+   ========================================================================== */
+.dark:root[data-bg="frosted"] {
+  --tex-base: #121316;
+  --tex: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='f'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='4'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='200' height='200' filter='url(%23f)' opacity='0.08'/%3E%3C/svg%3E"),
+    radial-gradient(1100px 620px at 70% -20%, rgba(255, 255, 255, 0.06), transparent 62%),
+    radial-gradient(900px 520px at 10% 112%, rgba(226, 55, 61, 0.07), transparent 64%);
+}
+
+/* ==========================================================================
+   E · 碳纤维
+   ========================================================================== */
+.dark:root[data-bg="carbon"] {
+  --tex-base: #0d0e10;
+  --tex: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='c'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='120' height='120' filter='url(%23c)' opacity='0.10'/%3E%3C/svg%3E"),
+    repeating-linear-gradient(45deg, rgba(255, 255, 255, 0.06) 0 2px, transparent 2px 4px),
+    repeating-linear-gradient(-45deg, rgba(0, 0, 0, 0.45) 0 2px, transparent 2px 4px),
+    radial-gradient(880px 480px at 82% -12%, rgba(226, 55, 61, 0.09), transparent 62%);
+}
+
+/* ==========================================================================
+   F · 纸纹
+   ========================================================================== */
+.dark:root[data-bg="paper"] {
+  --tex-base: #131211;
+  --tex: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='260' height='260'%3E%3Cfilter id='p'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.42' numOctaves='5'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='260' height='260' filter='url(%23p)' opacity='0.12'/%3E%3C/svg%3E"),
+    repeating-linear-gradient(90deg, rgba(255, 245, 230, 0.03) 0 1px, transparent 1px 6px),
+    radial-gradient(900px 500px at 80% -14%, rgba(226, 55, 61, 0.08), transparent 64%),
+    radial-gradient(760px 440px at 2% 108%, rgba(80, 60, 40, 0.14), transparent 62%);
+}
+
+/* velvet —— feDiffuseLighting 打光版（真实凹凸，屏幕尺度可见） */
+.dark:root[data-bg="velvet"] {
+  --tex: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20width%3D%27600%27%20height%3D%27400%27%3E%3Cfilter%20id%3D%27f%27%20x%3D%270%27%20y%3D%270%27%20width%3D%27100%25%27%20height%3D%27100%25%27%3E%3CfeTurbulence%20type%3D%27fractalNoise%27%20baseFrequency%3D%270.012%200.03%27%20numOctaves%3D%277%27%20seed%3D%278%27%20result%3D%27n%27/%3E%3CfeDiffuseLighting%20in%3D%27n%27%20lighting-color%3D%27%23ffffff%27%20surfaceScale%3D%275%27%20diffuseConstant%3D%271%27%3E%3CfeDistantLight%20azimuth%3D%27270%27%20elevation%3D%2742%27/%3E%3C/feDiffuseLighting%3E%3C/filter%3E%3Crect%20width%3D%27600%27%20height%3D%27400%27%20filter%3D%27url%28%23f%29%27/%3E%3C/svg%3E");
+}
+.dark:root[data-bg="velvet"] body,
+.dark:root[data-bg="velvet"] [data-slot="sidebar-inset"],
+.dark:root[data-bg="velvet"] [data-sidebar="sidebar"],
+.dark:root[data-bg="velvet"] [data-slot="sidebar-inset"] > header {
+  background-blend-mode: overlay, normal, normal;
+  background-size: 600px 400px, auto, auto;
+}
+
+/* leather —— feDiffuseLighting 打光版（真实凹凸，屏幕尺度可见） */
+.dark:root[data-bg="leather"] {
+  --tex: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20width%3D%27600%27%20height%3D%27400%27%3E%3Cfilter%20id%3D%27f%27%20x%3D%270%27%20y%3D%270%27%20width%3D%27100%25%27%20height%3D%27100%25%27%3E%3CfeTurbulence%20type%3D%27fractalNoise%27%20baseFrequency%3D%270.028%27%20numOctaves%3D%276%27%20seed%3D%274%27%20result%3D%27n%27/%3E%3CfeDiffuseLighting%20in%3D%27n%27%20lighting-color%3D%27%23ffffff%27%20surfaceScale%3D%275.5%27%20diffuseConstant%3D%271%27%3E%3CfeDistantLight%20azimuth%3D%27230%27%20elevation%3D%2755%27/%3E%3C/feDiffuseLighting%3E%3C/filter%3E%3Crect%20width%3D%27600%27%20height%3D%27400%27%20filter%3D%27url%28%23f%29%27/%3E%3C/svg%3E");
+}
+.dark:root[data-bg="leather"] body,
+.dark:root[data-bg="leather"] [data-slot="sidebar-inset"],
+.dark:root[data-bg="leather"] [data-sidebar="sidebar"],
+.dark:root[data-bg="leather"] [data-slot="sidebar-inset"] > header {
+  background-blend-mode: overlay, normal, normal;
+  background-size: 600px 400px, auto, auto;
+}
+
+/* silk —— feDiffuseLighting 打光版（真实凹凸，屏幕尺度可见） */
+.dark:root[data-bg="silk"] {
+  --tex: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20width%3D%27900%27%20height%3D%27400%27%3E%3Cfilter%20id%3D%27f%27%20x%3D%270%27%20y%3D%270%27%20width%3D%27100%25%27%20height%3D%27100%25%27%3E%3CfeTurbulence%20type%3D%27fractalNoise%27%20baseFrequency%3D%270.0025%200.05%27%20numOctaves%3D%276%27%20seed%3D%2717%27%20result%3D%27n%27/%3E%3CfeDiffuseLighting%20in%3D%27n%27%20lighting-color%3D%27%23ffffff%27%20surfaceScale%3D%276%27%20diffuseConstant%3D%271%27%3E%3CfeDistantLight%20azimuth%3D%27265%27%20elevation%3D%2738%27/%3E%3C/feDiffuseLighting%3E%3C/filter%3E%3Crect%20width%3D%27900%27%20height%3D%27400%27%20filter%3D%27url%28%23f%29%27/%3E%3C/svg%3E");
+}
+.dark:root[data-bg="silk"] body,
+.dark:root[data-bg="silk"] [data-slot="sidebar-inset"],
+.dark:root[data-bg="silk"] [data-sidebar="sidebar"],
+.dark:root[data-bg="silk"] [data-slot="sidebar-inset"] > header {
+  background-blend-mode: overlay, normal, normal;
+  background-size: 600px 400px, auto, auto;
+}
+
+/* concrete —— feDiffuseLighting 打光版（真实凹凸，屏幕尺度可见） */
+.dark:root[data-bg="concrete"] {
+  --tex: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20width%3D%27600%27%20height%3D%27400%27%3E%3Cfilter%20id%3D%27f%27%20x%3D%270%27%20y%3D%270%27%20width%3D%27100%25%27%20height%3D%27100%25%27%3E%3CfeTurbulence%20type%3D%27fractalNoise%27%20baseFrequency%3D%270.035%27%20numOctaves%3D%274%27%20seed%3D%2711%27%20result%3D%27n%27/%3E%3CfeDiffuseLighting%20in%3D%27n%27%20lighting-color%3D%27%23ffffff%27%20surfaceScale%3D%274.5%27%20diffuseConstant%3D%271%27%3E%3CfeDistantLight%20azimuth%3D%27200%27%20elevation%3D%2762%27/%3E%3C/feDiffuseLighting%3E%3C/filter%3E%3Crect%20width%3D%27600%27%20height%3D%27400%27%20filter%3D%27url%28%23f%29%27/%3E%3C/svg%3E");
+}
+.dark:root[data-bg="concrete"] body,
+.dark:root[data-bg="concrete"] [data-slot="sidebar-inset"],
+.dark:root[data-bg="concrete"] [data-sidebar="sidebar"],
+.dark:root[data-bg="concrete"] [data-slot="sidebar-inset"] > header {
+  background-blend-mode: overlay, normal, normal;
+  background-size: 600px 400px, auto, auto;
+}
+
+/* wood —— feDiffuseLighting 打光版（真实凹凸，屏幕尺度可见） */
+.dark:root[data-bg="wood"] {
+  --tex: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20width%3D%271200%27%20height%3D%27300%27%3E%3Cfilter%20id%3D%27f%27%20x%3D%270%27%20y%3D%270%27%20width%3D%27100%25%27%20height%3D%27100%25%27%3E%3CfeTurbulence%20type%3D%27fractalNoise%27%20baseFrequency%3D%270.0035%200.09%27%20numOctaves%3D%275%27%20seed%3D%2713%27%20result%3D%27n%27/%3E%3CfeDiffuseLighting%20in%3D%27n%27%20lighting-color%3D%27%23ffffff%27%20surfaceScale%3D%275%27%20diffuseConstant%3D%271%27%3E%3CfeDistantLight%20azimuth%3D%27250%27%20elevation%3D%2748%27/%3E%3C/feDiffuseLighting%3E%3C/filter%3E%3Crect%20width%3D%271200%27%20height%3D%27300%27%20filter%3D%27url%28%23f%29%27/%3E%3C/svg%3E");
+}
+.dark:root[data-bg="wood"] body,
+.dark:root[data-bg="wood"] [data-slot="sidebar-inset"],
+.dark:root[data-bg="wood"] [data-sidebar="sidebar"],
+.dark:root[data-bg="wood"] [data-slot="sidebar-inset"] > header {
+  background-blend-mode: overlay, normal, normal;
+  background-size: 600px 400px, auto, auto;
+}
+
+/* dust —— feDiffuseLighting 打光版（真实凹凸，屏幕尺度可见） */
+.dark:root[data-bg="dust"] {
+  --tex: url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20width%3D%27600%27%20height%3D%27400%27%3E%3Cfilter%20id%3D%27f%27%20x%3D%270%27%20y%3D%270%27%20width%3D%27100%25%27%20height%3D%27100%25%27%3E%3CfeTurbulence%20type%3D%27fractalNoise%27%20baseFrequency%3D%270.18%27%20numOctaves%3D%273%27%20seed%3D%2723%27%20result%3D%27n%27/%3E%3CfeDiffuseLighting%20in%3D%27n%27%20lighting-color%3D%27%23ffffff%27%20surfaceScale%3D%273.2%27%20diffuseConstant%3D%271%27%3E%3CfeDistantLight%20azimuth%3D%27215%27%20elevation%3D%2772%27/%3E%3C/feDiffuseLighting%3E%3C/filter%3E%3Crect%20width%3D%27600%27%20height%3D%27400%27%20filter%3D%27url%28%23f%29%27/%3E%3C/svg%3E");
+}
+.dark:root[data-bg="dust"] body,
+.dark:root[data-bg="dust"] [data-slot="sidebar-inset"],
+.dark:root[data-bg="dust"] [data-sidebar="sidebar"],
+.dark:root[data-bg="dust"] [data-slot="sidebar-inset"] > header {
+  background-blend-mode: overlay, normal, normal;
+  background-size: 600px 400px, auto, auto;
+}
+
+/* ==========================================================================
+   M · Dynamic 动态背景（自研 WebGL 底：绯红光团 + 链式火星 + 星点）
+   画面由 components/dynamic-backdrop.tsx 的着色器绘制，这里只负责：
+   把界面各层做成"半透明玻璃"，让动态底透上来。
+   ========================================================================== */
+:root[data-bg="dynamic"] body,
+.dark:root[data-bg="dynamic"] body {
+  background-color: #000 !important;
+  background-image: none !important;
+}
+
+.dark:root[data-bg="dynamic"] [data-slot="sidebar-inset"],
+.dark:root[data-bg="dynamic"] [data-sidebar="sidebar"],
+.dark:root[data-bg="dynamic"] [data-slot="sidebar-inset"] > header {
+  background-color: transparent !important;
+  background-image: none !important;
+}
+
+/* 侧栏单独压一层极淡的黑，保证菜单可读又不隔断背景 */
+.dark:root[data-bg="dynamic"] [data-sidebar="sidebar"] {
+  background-color: rgba(6, 6, 7, 0.62) !important;
+  backdrop-filter: blur(6px) saturate(120%);
+  -webkit-backdrop-filter: blur(6px) saturate(120%);
+  border-right: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+/* 顶栏：一条半透明带，压住标题但透出光 */
+.dark:root[data-bg="dynamic"] [data-slot="sidebar-inset"] > header {
+  background-color: rgba(6, 6, 7, 0.45) !important;
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+/* 卡片 / 输入框：玻璃面，透出底下的光但不抢文字 */
+.dark:root[data-bg="dynamic"] [data-slot="card"] {
+  background-color: rgba(12, 9, 10, 0.88) !important;
+  backdrop-filter: blur(6px) saturate(110%);
+  -webkit-backdrop-filter: blur(6px) saturate(110%);
+  border-color: rgba(255, 255, 255, 0.08) !important;
+}
+.dark:root[data-bg="dynamic"] [data-slot="input"],
+.dark:root[data-bg="dynamic"] [data-slot="textarea"],
+.dark:root[data-bg="dynamic"] [data-slot="select-trigger"] {
+  background-color: rgba(10, 8, 9, 0.66) !important;
+  border-color: rgba(255, 255, 255, 0.10) !important;
+}

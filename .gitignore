@@ -1,0 +1,43 @@
+# 运行期大体积资源（保留在本地，不纳入 Git）
+/data/
+/redteam/
+/skills/
+/nuclei-templates/
+
+# 构建产物与依赖
+/artex
+/artex.exe
+/artex.new
+/artex.old
+/dist/
+web/node_modules/
+web/.next/
+web/out/
+web/tsconfig.tsbuildinfo
+web/next-env.d.ts
+__pycache__/
+*.pyc
+*.pyo
+
+# 本机配置与密钥
+config.json
+.env
+.env.*
+/jwt.key
+/secret.key
+/keys/
+jwt.key
+*.db
+*.db-wal
+*.db-shm
+
+# 编辑器与系统文件
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.swp
+*.swo
+*.local
+.playwright-mcp/
+.playwright-cli/

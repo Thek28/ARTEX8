@@ -1,0 +1,399 @@
+/*
+label: Black Crimson
+value: graphite
+*/
+
+/* ==========================================================================
+   Black Crimson v2 —— 黑红高定版
+   v1 的问题（对照实拍截图）：
+     · 到处金：按钮、Tab、徽章、图标环、进度条全上沙金 → 没有重点，反而廉价
+     · 卡片过大、留白失控：快速开始卡右侧一大片空白，页面下半屏也是空的
+     · 侧栏选中态像一个输入框（填充块 + 描边），不像"当前所在位置"
+     · 顶栏做成悬浮胶囊 + 金色圆环按钮，像装饰而不像工具
+     · 表面明度差只有 2-3%，加发丝线太淡 → 看起来"没做完"
+   v2 的做法：把"贵"交给排印与密度，不交给颜色。
+     · 金色只留三处：主按钮、当前导航、焦点环。其余全部中性灰。
+     · 圆角 6px，边框 #26282b（看得见），行高与间距统一 4/8 栅格
+     · 顶栏回到通栏 + 一条发丝线（不做胶囊）
+     · 表头 11px 中性灰，行高 44，悬停白 2%
+   ========================================================================== */
+
+:root[data-theme-preset="graphite"] {
+  --radius: 0.375rem;
+
+  --background: #f7f5f4;
+  --foreground: #141415;
+  --card: #ffffff;
+  --card-foreground: #1a1917;
+  --popover: #ffffff;
+  --popover-foreground: #1a1917;
+
+  --primary: #a9232b;
+  --primary-foreground: #ffffff;
+  --secondary: #efeaea;
+  --secondary-foreground: #232325;
+  --muted: #f1ecec;
+  --muted-foreground: #6b6668;
+  --accent: #efe4e4;
+  --accent-foreground: #4a1a1d;
+  --destructive: #b3403a;
+  --destructive-foreground: #ffffff;
+
+  --border: #e3dddd;
+  --input: #e3dddd;
+  --ring: #a9232b;
+
+  --sidebar: #f4f1f1;
+  --sidebar-foreground: #262420;
+  --sidebar-primary: #a9232b;
+  --sidebar-primary-foreground: #ffffff;
+  --sidebar-accent: #eae4e4;
+  --sidebar-accent-foreground: #2a1416;
+  --sidebar-border: #e3dddd;
+  --sidebar-ring: #a9232b;
+
+  --chart-1: #a9232b;
+  --chart-2: #4a7a5c;
+  --chart-3: #9a6229;
+  --chart-4: #5b5b8a;
+  --chart-5: #35607a;
+}
+
+.dark:root[data-theme-preset="graphite"] {
+  /* 表面：底 → 卡片 → 弹层，差值清楚但不刺 */
+  --background: #0a0a0b;
+  --foreground: #edeef0;
+  --card: #131315;
+  --card-foreground: #eceef0;
+  --popover: #17171a;
+  --popover-foreground: #eceef0;
+
+  /* 唯一强调：沙金 */
+  --primary: #e2373d;
+  --primary-foreground: #ffffff;
+  --secondary: #1c1c1f;
+  --secondary-foreground: #dfe0e3;
+  --muted: #17171a;
+  --muted-foreground: #8f8f95;
+  --accent: #211819;
+  --accent-foreground: #f0cccc;
+  --destructive: #f04a44;
+  --destructive-foreground: #ffffff;
+
+  --warning: #c9963c;
+  --warning-foreground: #17130a;
+  --success: #4f9e6e;
+  --success-foreground: #0b150c;
+
+  --border: #26262a;
+  --input: #131315;
+  --ring: #e2373d;
+
+  --chart-1: #e2373d;
+  --chart-2: #4f9e6e;
+  --chart-3: #c9963c;
+  --chart-4: #8f7fa8;
+  --chart-5: #6f93ab;
+
+  --sidebar: #070708;
+  --sidebar-foreground: #c7c8cc;
+  --sidebar-primary: #e2373d;
+  --sidebar-primary-foreground: #ffffff;
+  --sidebar-accent: #161618;
+  --sidebar-accent-foreground: #ffffff;
+  --sidebar-border: #212123;
+  --sidebar-ring: #e2373d;
+
+  --surface-1: #131315;
+  --surface-2: #17171a;
+  --surface-3: #1c1c1f;
+  --hairline: #26262a;
+  --hairline-soft: rgba(255, 255, 255, 0.055);
+  --inner-highlight: rgba(255, 255, 255, 0.035);
+
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.4);
+  --shadow-md: 0 8px 20px rgba(0, 0, 0, 0.4);
+  --shadow-lg: 0 24px 56px rgba(0, 0, 0, 0.5);
+
+  --severity-critical: #f04a44;
+  --severity-high: #d2764f;
+  --severity-medium: #c9963c;
+  --severity-low: #4f9e6e;
+  --severity-info: #8f8f95;
+  --status-running: #e2373d;
+  --status-success: #4f9e6e;
+  --status-failed: #f04a44;
+  --status-paused: #c9963c;
+  --status-idle: #6f7378;
+}
+
+/* 底：几乎纯色，只在顶部留一丝暖光 */
+.dark:root[data-theme-preset="graphite"] body {
+  background-color: var(--background);
+  background-image: radial-gradient(760px 380px at 88% -18%, rgba(207, 63, 66, 0.06), transparent 70%);
+  background-attachment: fixed;
+}
+.dark:root[data-theme-preset="graphite"] body::before {
+  content: none;
+}
+
+/* ── 表面 ───────────────────────────────────────────────────────────── */
+.dark:root[data-theme-preset="graphite"] [data-slot="card"] {
+  background: var(--surface-1);
+  border: 1px solid var(--hairline);
+  border-radius: 0.5rem;
+  box-shadow: none;
+}
+.dark:root[data-theme-preset="graphite"] [data-slot="card"]:hover {
+  border-color: #303034;
+}
+
+.dark:root[data-theme-preset="graphite"] [data-slot="dialog-content"],
+.dark:root[data-theme-preset="graphite"] [data-slot="alert-dialog-content"],
+.dark:root[data-theme-preset="graphite"] [data-slot="popover-content"],
+.dark:root[data-theme-preset="graphite"] [data-slot="dropdown-menu-content"],
+.dark:root[data-theme-preset="graphite"] [data-slot="select-content"] {
+  background: var(--surface-2);
+  border: 1px solid #2b2e32;
+  border-radius: 0.5rem;
+  box-shadow: var(--shadow-lg);
+}
+.dark:root[data-theme-preset="graphite"] [data-slot="dialog-overlay"],
+.dark:root[data-theme-preset="graphite"] [data-slot="alert-dialog-overlay"] {
+  background: rgba(8, 9, 10, 0.7);
+  backdrop-filter: blur(2px);
+}
+
+/* ── 壳层 ───────────────────────────────────────────────────────────── */
+
+/* 侧栏：纯色，向右一条线；选中态 = 微亮底 + 左缘金条，不加描边 */
+.dark:root[data-theme-preset="graphite"] [data-sidebar="sidebar"] {
+  background: var(--sidebar);
+  border-right: 1px solid var(--sidebar-border);
+  backdrop-filter: none;
+  box-shadow: none;
+}
+.dark:root[data-theme-preset="graphite"] [data-sidebar="group-label"],
+.dark:root[data-theme-preset="graphite"] [data-sidebar="group-label"] > span {
+  color: #6f7378 !important;
+  letter-spacing: 0.1em;
+  text-transform: none;
+  font-size: 11px;
+  font-weight: 600;
+}
+.dark:root[data-theme-preset="graphite"] [data-sidebar="menu-button"] {
+  border-radius: 0.25rem;
+  color: #a9adb3;
+  transition: background-color 120ms ease, color 120ms ease;
+}
+.dark:root[data-theme-preset="graphite"] [data-sidebar="menu-button"]:hover {
+  background: rgba(255, 255, 255, 0.04);
+  color: #e7e9ec;
+}
+.dark:root[data-theme-preset="graphite"] [data-sidebar="menu-button"][data-active="true"],
+.dark:root[data-theme-preset="graphite"] [data-sidebar="menu-button"][aria-current="page"] {
+  background: rgba(255, 255, 255, 0.05);
+  color: #ffffff;
+  border: 0 !important;
+  outline: none !important;
+  box-shadow: inset 2px 0 0 0 var(--primary) !important;
+  font-weight: 500;
+}
+
+/* 顶栏：通栏，只留底部一条发丝线（不做悬浮胶囊） */
+.dark:root[data-theme-preset="graphite"] [data-slot="sidebar-inset"] > header {
+  background: rgba(15, 16, 18, 0.86);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border: 0;
+  border-bottom: 1px solid var(--hairline);
+  border-radius: 0;
+  box-shadow: none;
+}
+
+/* 滚动条：细中性 */
+.dark:root[data-theme-preset="graphite"] ::-webkit-scrollbar { width: 8px; height: 8px; }
+.dark:root[data-theme-preset="graphite"] ::-webkit-scrollbar-track { background: transparent; }
+.dark:root[data-theme-preset="graphite"] ::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.1);
+  border-radius: 999px;
+}
+.dark:root[data-theme-preset="graphite"] ::-webkit-scrollbar-thumb:hover {
+  background: rgba(255, 255, 255, 0.18);
+}
+
+/* ── 控件 ───────────────────────────────────────────────────────────── */
+.dark:root[data-theme-preset="graphite"] [data-slot="button"] {
+  border-radius: 0.375rem;
+  transition: background-color 120ms ease, border-color 120ms ease, color 120ms ease;
+}
+
+/* 主按钮：全站唯一"金"的地方之一 */
+.dark:root[data-theme-preset="graphite"] [data-slot="button"][data-variant="default"] {
+  background-image: none;
+  background-color: var(--primary);
+  color: var(--primary-foreground);
+  border: 1px solid rgba(255, 250, 240, 0.14);
+  box-shadow: none;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+}
+.dark:root[data-theme-preset="graphite"] [data-slot="button"][data-variant="default"]:hover {
+  background-color: #e0504f;
+}
+
+.dark:root[data-theme-preset="graphite"] [data-slot="button"][data-variant="outline"] {
+  background-color: transparent;
+  border: 1px solid var(--hairline);
+  color: #dfe2e6;
+}
+.dark:root[data-theme-preset="graphite"] [data-slot="button"][data-variant="outline"]:hover {
+  background-color: rgba(255, 255, 255, 0.04);
+  border-color: #343438;
+  color: #ffffff;
+}
+
+.dark:root[data-theme-preset="graphite"] [data-slot="button"][data-variant="destructive"] {
+  background-image: none;
+  background-color: var(--destructive);
+  color: #ffffff;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+}
+.dark:root[data-theme-preset="graphite"] [data-slot="button"][data-variant="ghost"]:hover {
+  background-color: rgba(255, 255, 255, 0.045);
+}
+
+/* 输入：凹槽感靠底色，不靠边框发光 */
+.dark:root[data-theme-preset="graphite"] [data-slot="input"],
+.dark:root[data-theme-preset="graphite"] [data-slot="textarea"],
+.dark:root[data-theme-preset="graphite"] [data-slot="select-trigger"] {
+  background-color: #0f0f11;
+  border: 1px solid var(--hairline);
+  border-radius: 0.375rem;
+  box-shadow: none;
+}
+.dark:root[data-theme-preset="graphite"] [data-slot="input"]:focus-visible,
+.dark:root[data-theme-preset="graphite"] [data-slot="textarea"]:focus-visible,
+.dark:root[data-theme-preset="graphite"] [data-slot="select-trigger"]:focus-visible {
+  border-color: #4a4d52;
+  box-shadow: 0 0 0 3px rgba(207, 63, 66, 0.16);
+  outline: none;
+}
+
+/* 徽章：中性灰，不用金色（金色留给操作） */
+.dark:root[data-theme-preset="graphite"] [data-slot="badge"] {
+  border-radius: 999px;
+  border: 1px solid var(--hairline);
+  background-color: rgba(255, 255, 255, 0.03);
+  color: #c9ccd1;
+  font-weight: 500;
+}
+
+/* Tab：白色 1px 下划线，不用金色 */
+.dark:root[data-theme-preset="graphite"] [data-slot="tabs-trigger"][data-state="active"],
+.dark:root[data-theme-preset="graphite"] [role="tab"][data-state="active"] {
+  color: #ffffff;
+  background-color: transparent;
+  box-shadow: inset 0 -1px 0 0 #ffffff;
+  border-radius: 0;
+}
+
+/* 表格：密、规整、只有横向分隔 */
+.dark:root[data-theme-preset="graphite"] [data-slot="table-head"] {
+  color: #7f8389;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: none;
+  background: transparent;
+  height: 36px;
+}
+.dark:root[data-theme-preset="graphite"] [data-slot="table-cell"] {
+  padding-top: 10px;
+  padding-bottom: 10px;
+}
+.dark:root[data-theme-preset="graphite"] [data-slot="table-row"] {
+  border-color: var(--hairline-soft);
+}
+.dark:root[data-theme-preset="graphite"] [data-slot="table-row"]:hover {
+  background-color: rgba(255, 255, 255, 0.02);
+}
+
+.dark:root[data-theme-preset="graphite"] [data-slot="switch"][data-state="checked"] {
+  background-image: none;
+  background-color: var(--primary);
+  border-color: transparent;
+}
+
+.dark:root[data-theme-preset="graphite"] [data-slot="separator"] {
+  background-color: var(--hairline-soft);
+}
+@keyframes gs-pulse {
+  0%, 100% { opacity: 0.35; }
+  50% { opacity: 0.65; }
+}
+.dark:root[data-theme-preset="graphite"] [data-slot="skeleton"] {
+  background-color: rgba(255, 255, 255, 0.05);
+  animation: gs-pulse 1.6s ease-in-out infinite;
+}
+.dark:root[data-theme-preset="graphite"] .tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* 复选框：暗底上边框要够亮，选中用主色 */
+.dark:root[data-theme-preset="graphite"] [data-slot="checkbox"] {
+  border: 1px solid #3a3a3f;
+  background-color: #131315;
+  border-radius: 3px;
+}
+.dark:root[data-theme-preset="graphite"] [data-slot="checkbox"][data-state="checked"] {
+  background-color: var(--primary);
+  border-color: var(--primary);
+  color: #fff;
+}
+
+/* 侧栏图标：常显分组色（暗底低饱和），hover 再亮一档，选中为白。
+   试过"静止灰、hover 才显色"，实际用起来侧栏一片灰、没辨识度，回退到常显。 */
+.dark:root[data-theme-preset="graphite"] .nav-idle-ico {
+  color: var(--navc, #c9ccd1);
+  opacity: 1;
+  transition: color 140ms ease, filter 140ms ease;
+}
+.dark:root[data-theme-preset="graphite"] [data-sidebar="menu-button"]:hover .nav-idle-ico {
+  color: var(--navc, #ffffff);
+  filter: brightness(1.22) saturate(1.05);
+}
+.dark:root[data-theme-preset="graphite"] [data-sidebar="menu-button"][data-active="true"] .nav-idle-ico,
+.dark:root[data-theme-preset="graphite"] [data-sidebar="menu-button"][aria-current="page"] .nav-idle-ico {
+  color: #ffffff;
+}
+
+
+/* ── 提色：把"灰"从关键位置赶走 ───────────────────────────────── */
+/* Tab 选中：红下划线 + 红字（原来是白线，太素） */
+.dark:root[data-theme-preset="graphite"] [data-slot="tabs-trigger"][data-state="active"],
+.dark:root[data-theme-preset="graphite"] [role="tab"][data-state="active"] {
+  color: var(--primary);
+  box-shadow: inset 0 -2px 0 0 var(--primary);
+}
+/* 侧栏选中：底色更实 */
+.dark:root[data-theme-preset="graphite"] [data-sidebar="menu-button"][data-active="true"],
+.dark:root[data-theme-preset="graphite"] [data-sidebar="menu-button"][aria-current="page"] {
+  background: color-mix(in oklab, var(--primary) 16%, transparent);
+  color: #fff;
+}
+/* 表格行悬停：一点红，不是纯白 */
+.dark:root[data-theme-preset="graphite"] [data-slot="table-row"]:hover {
+  background-color: color-mix(in oklab, var(--primary) 6%, transparent);
+}
+/* 卡片标题左侧的红色小竖条（如果页面有 eyebrow 结构也吃得到） */
+.dark:root[data-theme-preset="graphite"] [data-slot="card-title"] > svg {
+  color: var(--primary);
+}
+/* 徽章：默认中性，但带语义的 data-variant 走饱和色 */
+.dark:root[data-theme-preset="graphite"] [data-slot="badge"][data-variant="default"] {
+  background-color: color-mix(in oklab, var(--primary) 18%, transparent);
+  border-color: color-mix(in oklab, var(--primary) 38%, transparent);
+  color: #ffd9da;
+}
+/* 骨架、分隔线保持中性 */

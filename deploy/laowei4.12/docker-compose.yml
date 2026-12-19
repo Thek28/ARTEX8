@@ -21,7 +21,7 @@ services:
       retries: 15
 
   artex:
-    image: laowei-artex:0.4.8
+    image: laowei412-runtime:3
     container_name: laowei412-artex
     environment:
       ARTEX_HOME: /app

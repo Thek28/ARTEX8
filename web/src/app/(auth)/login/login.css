@@ -1217,3 +1217,183 @@
     top: 16px;
   }
 }
+
+/* 横屏手机（矮且宽，如 844×390）：直接切回 Cindy 式左右双栏，整屏无需滚动 */
+@media (max-width: 1024px) and (max-height: 520px) and (orientation: landscape) {
+  .artex-login {
+    display: flex;
+    flex-direction: column;
+    height: 100vh;
+    height: 100dvh;
+    overflow: hidden;
+  }
+
+  .al-topbar {
+    height: 44px;
+    padding: 0 22px;
+  }
+
+  .al-brand {
+    font-size: 15px;
+  }
+
+  .al-brand svg {
+    width: 21px;
+    height: 21px;
+  }
+
+  .al-layout {
+    position: relative;
+    flex: 1 1 auto;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: flex-start;
+    gap: 10px;
+    min-height: 0;
+    padding: 12px 22px 12px 28px;
+    overflow: hidden;
+  }
+
+  .al-hero {
+    display: contents;
+  }
+
+  .al-art {
+    position: absolute;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    left: auto;
+    width: 48%;
+    height: auto;
+  }
+
+  .al-art img {
+    object-position: 50% 16%;
+  }
+
+  .al-art::before {
+    background: linear-gradient(
+      90deg,
+      #09090b 0%,
+      rgba(9, 9, 11, 0.82) 6%,
+      rgba(9, 9, 11, 0.38) 18%,
+      rgba(9, 9, 11, 0.06) 34%,
+      rgba(9, 9, 11, 0) 46%
+    );
+  }
+
+  .al-art::after {
+    display: block;
+    background: linear-gradient(180deg, rgba(9, 9, 11, 0) 78%, rgba(9, 9, 11, 0.5) 94%, #09090b 100%);
+  }
+
+  .al-copy {
+    flex: none;
+    width: auto;
+    max-width: 52%;
+    padding: 0;
+  }
+
+  .al-copy::before {
+    display: none;
+  }
+
+  .al-micro {
+    margin-bottom: 8px;
+    font-size: 8px;
+  }
+
+  .al-wordmark {
+    font-size: clamp(46px, 9.5vh, 62px);
+  }
+
+  .al-tagline {
+    margin-top: 6px;
+    font-size: clamp(16px, 4vh, 22px);
+  }
+
+  .al-desc {
+    display: none;
+  }
+
+  .al-login-panel {
+    position: relative;
+    flex: none;
+    width: min(420px, 54%);
+    margin-top: 0;
+  }
+
+  .al-card {
+    padding: 11px 16px 9px;
+    border: 1px solid rgba(243, 237, 226, 0.4);
+    border-top: 1px solid rgba(243, 237, 226, 0.4);
+    border-radius: 0;
+    background: rgba(12, 10, 14, 0.94);
+    box-shadow: 8px 8px 0 rgba(244, 61, 63, 0.85);
+  }
+
+  .al-kicker {
+    display: none;
+  }
+
+  .al-title {
+    font-size: 16px;
+  }
+
+  .al-sub {
+    display: none;
+  }
+
+  .al-field {
+    margin-bottom: 6px;
+  }
+
+  .al-label {
+    display: none;
+  }
+
+  .al-input {
+    height: 34px;
+    font-size: 13px;
+  }
+
+  .al-input[readonly],
+  .al-input.al-input-password {
+    font-size: 13px;
+  }
+
+  .al-eye {
+    width: 34px;
+    height: 34px;
+  }
+
+  .al-agree {
+    margin-top: 6px;
+  }
+
+  .al-agree-label {
+    font-size: 9.5px;
+  }
+
+  .al-agree-note {
+    display: none;
+  }
+
+  .al-submit {
+    height: 36px;
+    margin-top: 7px;
+    font-size: 12px;
+  }
+
+  .al-foot {
+    margin-top: 6px;
+    padding-top: 6px;
+    font-size: 7.5px;
+  }
+
+  .al-ticker {
+    height: 28px;
+  }
+}

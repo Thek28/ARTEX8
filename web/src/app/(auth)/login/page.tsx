@@ -39,6 +39,7 @@ export default function LoginPage() {
   const [guestEnabled, setGuestEnabled] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
   const termsBodyRef = useRef<HTMLDivElement>(null);
+  const passwordRef = useRef<HTMLInputElement>(null);
 
   // 滚动到条款底部（含无需滚动即可完整展示的情况）方可点击「同意」。
   function handleTermsScroll() {
@@ -74,6 +75,15 @@ export default function LoginPage() {
       .catch(() => setError("无法连接到后端服务"))
       .finally(() => setChecking(false));
   }, [router]);
+
+  // 桌面端保留自动聚焦；触屏设备不自动聚焦，避免一打开页面就弹出键盘、顶掉登录按钮。
+  useEffect(() => {
+    if (checking) return;
+    if (typeof window === "undefined") return;
+    if (window.matchMedia("(hover: hover) and (pointer: fine)").matches) {
+      passwordRef.current?.focus();
+    }
+  }, [checking]);
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -213,8 +223,8 @@ export default function LoginPage() {
                     type={showPassword ? "text" : "password"}
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
+                    ref={passwordRef}
                     placeholder={guestMode ? "请输入游客密码" : "请输入密码"}
-                    autoFocus
                     autoComplete="off"
                     autoCapitalize="off"
                     autoCorrect="off"

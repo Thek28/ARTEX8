@@ -866,6 +866,8 @@
     display: flex;
     flex-direction: column;
     width: 100%;
+    min-width: 0;
+    max-width: 100%;
     min-height: 0;
   }
 
@@ -875,6 +877,7 @@
     flex: 1 1 auto;
     display: flex;
     flex-direction: column;
+    min-width: 0;
     min-height: 0;
     overflow: hidden;
   }
@@ -914,7 +917,9 @@
     left: auto;
     top: auto;
     transform: none;
-    max-width: none;
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
     padding: 22px 20px 50px;
     isolation: isolate;
   }
@@ -946,7 +951,8 @@
   }
 
   .al-wordmark {
-    font-size: clamp(70px, 22vw, 96px);
+    /* 20.5vw：在 320~430px 宽的手机上都能完整放下 ARTEX. 而不撑破布局 */
+    font-size: clamp(64px, 20.5vw, 92px);
     letter-spacing: -0.055em;
   }
 
@@ -977,11 +983,14 @@
     z-index: 25;
     flex: none;
     width: 100%;
+    min-width: 0;
+    max-width: 100%;
     margin-top: -24px;
   }
 
   .al-card {
     width: 100%;
+    max-width: 100%;
     padding: 16px 18px calc(14px + env(safe-area-inset-bottom, 0px));
     border: 0;
     border-top: 1px solid rgba(243, 237, 226, 0.55);

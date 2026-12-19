@@ -10,6 +10,7 @@
 /artex.new
 /artex.old
 /dist/
+/server/webui/dist/
 web/node_modules/
 web/.next/
 web/out/

@@ -13,19 +13,19 @@
 | `skills/` | 154 MB | 技能文档与相关附件 |
 | `nuclei-templates/` | 82 MB | Nuclei 模板 |
 
-`server/webui/dist/`（约 16 MB，预构建前端静态资源）已保留在仓库中，因此可直接执行 Go 构建并内嵌前端。
+`server/webui/dist/` 是本地生成的前端静态资源目录，已从 Git 排除。首次拉取源码后，内嵌前端前需要先生成该目录。
 
 ## 构建
 
 需要 Go 1.26.10+（项目 `go.mod` 要求）；重新构建前端需要 Node 20+。
 
 ```bash
-# 仅重编后端（使用仓库内的预构建前端）
+# 仅重编后端（本地已生成前端静态资源时适用）
 CGO_ENABLED=0 go build -tags embedui -trimpath \
   -ldflags "-s -w -X main.version=0.4.12" \
   -o artex ./cmd/artex
 
-# 修改前端后重新构建
+# 首次构建或修改前端后重新构建
 cd web && npm ci && npm run build:static
 cd .. && rm -rf server/webui/dist && cp -r web/out server/webui/dist
 CGO_ENABLED=0 go build -tags embedui -trimpath \

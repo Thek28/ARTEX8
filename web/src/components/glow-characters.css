@@ -163,8 +163,9 @@ html.dark .gc-layer {
  * 反而不精致；此时只保留女孩，她在右下角仍然完整、不压内容。
  */
 @media (min-width: 1025px) and (max-width: 1680px) {
-  .gc-cat,
-  .gc-bell {
+  /* 用 .gc-layer 前缀压过上面的 `.gc-layer img { display:block }`（优先级更高） */
+  .gc-layer .gc-cat,
+  .gc-layer .gc-bell {
     display: none;
   }
 }

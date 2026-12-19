@@ -1179,6 +1179,12 @@ func (s *Server) Handler() http.Handler {
 	mux.HandleFunc("POST /api/sync/scopesentry/sync", s.syncSSRun)
 	// 知识库（只读浏览页 /system/kb；浏览不记复用，复用只属于 agent 的 kb_get）
 	mux.HandleFunc("GET /api/kb/status", s.kbStatus)
+	// CVE 语料（前台 /function/cve；数据源 redteam/cve.db，与 knowledge.db 独立）
+	mux.HandleFunc("GET /api/cve/status", s.apiCVEStatus)
+	mux.HandleFunc("GET /api/cve/search", s.apiCVESearch)
+	mux.HandleFunc("GET /api/cve/sync", s.apiCVESyncStatus)
+	mux.HandleFunc("POST /api/cve/sync", s.apiCVESyncStart)
+	mux.HandleFunc("POST /api/cve/sync/stop", s.apiCVESyncStop)
 	// 知识库外部交换：导出成可移植 JSON / 从别人的 JSON 合并进来
 	mux.HandleFunc("GET /api/kb/export", s.kbExport)
 	mux.HandleFunc("POST /api/kb/import", s.kbImport)

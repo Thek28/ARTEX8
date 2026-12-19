@@ -2,6 +2,7 @@ import {
   Activity,
   Bot,
   Brain,
+  Database,
   Bug,
   LayoutDashboard,
   LifeBuoy,
@@ -127,6 +128,7 @@ export const sidebarItems: NavGroup[] = [
       { id: "sync", title: "资产同步", url: "/function/sync", icon: FolderSync, color: C.recon },
       { id: "assets", title: "资产", url: "/function/assets", icon: Globe2, color: C.recon },
       { id: "asset-intercept", title: "资产拦截", url: "/system/intercept/assets", icon: ShieldAlert, color: C.recon },
+      { id: "cve-corpus", title: "CVE语料", url: "/function/cve", icon: Database, color: C.recon },
     ],
   },
   // 武器库：知识与工具

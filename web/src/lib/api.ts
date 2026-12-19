@@ -644,6 +644,34 @@ export interface McpPresetsResp {
   mcp_dir: string;
 }
 
+// ---- CVE 公开语料（/function/cve，本地 redteam/cve.db，NVD 数据源）----
+export interface CveItem {
+  id: string;
+  year: number;
+  vendor: string;
+  products: string;
+  published: string;
+  desc: string;
+  refs: string[];
+}
+export interface CveStatus {
+  enabled: boolean;
+  total?: number;
+  years?: string[];
+  syncing?: boolean;
+  last_sync?: string;
+  source?: string;
+  hint?: string;
+}
+export interface CveSyncState {
+  running: boolean;
+  message?: string;
+  started_at?: string;
+  finished_at?: string;
+  last_at?: string;
+  last?: { fetched: number; written: number; errors: string[] };
+}
+
 export const api = {
   systemResources: () => get<SystemResources>("/system/resources"),
   // 侧栏徽章：任务数/C2 会话/代理池健康，一次请求拿全
@@ -1859,6 +1887,20 @@ export const api = {
 
   // ---- 知识库（只读浏览；浏览不记复用，hit_count 只属于 agent 的 kb_get）----
   kbStatus: () => get<KbStatus>("/kb/status"),
+  // ---- CVE 语料（只读检索 + 手动触发 NVD 增量；每日 04:20 另有 cron 兜底）----
+  cveStatus: () => get<CveStatus>("/cve/status"),
+  cveSearch: (p: { q?: string; vendor?: string; product?: string; year?: string; limit?: number } = {}) => {
+    const qs = new URLSearchParams();
+    if (p.q) qs.set("q", p.q);
+    if (p.vendor) qs.set("vendor", p.vendor);
+    if (p.product) qs.set("product", p.product);
+    if (p.year) qs.set("year", p.year);
+    qs.set("limit", String(p.limit ?? 100));
+    return get<{ items: CveItem[]; total: number; limit: number; mode: string }>(`/cve/search?${qs.toString()}`);
+  },
+  cveSyncStart: () => post<{ ok: boolean; running: boolean }>("/cve/sync", {}),
+  cveSyncStatus: () => get<CveSyncState>("/cve/sync"),
+  cveSyncStop: () => post<{ ok: boolean; message?: string }>("/cve/sync/stop", {}),
   // 知识库外部交换：导出为可移植 JSON / 从别人的 JSON 合并进来。
   // 导出用 fetch 直接拿 blob（要触发浏览器下载），导入走 multipart 之外的裸 body。
   // kbExportDownload 真正执行一次导出下载（带认证）。

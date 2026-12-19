@@ -26,6 +26,13 @@ const TICKER_WORDS = [
   "自主渗透测试控制台",
 ];
 
+// 主视觉两张图（Cindy 首页同款双图），点击切换 + 每 10 秒自动轮播。
+const HERO_SLIDES = [
+  { src: "/artex/hero-girl.webp", alt: "ARTEX 主视觉 · 黑发女孩与黑猫" },
+  { src: "/artex/hero-girl-2.webp", alt: "ARTEX 主视觉 · 回眸" },
+];
+const HERO_INTERVAL_MS = 10_000;
+
 export default function LoginPage() {
   const router = useRouter();
   const [password, setPassword] = useState("");
@@ -40,6 +47,28 @@ export default function LoginPage() {
   const [showPassword, setShowPassword] = useState(false);
   const termsBodyRef = useRef<HTMLDivElement>(null);
   const passwordRef = useRef<HTMLInputElement>(null);
+  const [heroIndex, setHeroIndex] = useState(0);
+  const heroTimerRef = useRef<number | null>(null);
+
+  // 主视觉轮播：每 10 秒自动切到下一张；点击图片立即切换并重新计时。
+  useEffect(() => {
+    heroTimerRef.current = window.setInterval(() => {
+      setHeroIndex((i) => (i + 1) % HERO_SLIDES.length);
+    }, HERO_INTERVAL_MS);
+    return () => {
+      if (heroTimerRef.current !== null) window.clearInterval(heroTimerRef.current);
+    };
+  }, []);
+
+  function handleHeroToggle() {
+    setHeroIndex((i) => (i + 1) % HERO_SLIDES.length);
+    if (heroTimerRef.current !== null) {
+      window.clearInterval(heroTimerRef.current);
+      heroTimerRef.current = window.setInterval(() => {
+        setHeroIndex((i) => (i + 1) % HERO_SLIDES.length);
+      }, HERO_INTERVAL_MS);
+    }
+  }
 
   // 滚动到条款底部（含无需滚动即可完整展示的情况）方可点击「同意」。
   function handleTermsScroll() {
@@ -158,11 +187,31 @@ export default function LoginPage() {
 
       <main className="al-layout">
         <section className="al-hero" aria-label="ARTEX">
-          {/* 主视觉：Cindy 首页女孩原图，整屏铺满，左侧与底部渐变压暗 */}
-          <div className="al-art" aria-hidden="true">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/artex/hero-girl.webp" alt="" draggable={false} />
-          </div>
+          {/* 主视觉：Cindy 首页两张女孩原图，点击切换，每 10 秒自动轮播 */}
+          <button
+            type="button"
+            className="al-art"
+            onClick={handleHeroToggle}
+            aria-label={`切换主视觉图片（当前第 ${heroIndex + 1} 张，共 ${HERO_SLIDES.length} 张）`}
+            title="点击切换图片"
+          >
+            {HERO_SLIDES.map((slide, idx) => (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img
+                key={slide.src}
+                src={slide.src}
+                alt={slide.alt}
+                draggable={false}
+                decoding="async"
+                className={idx === heroIndex ? "is-active" : undefined}
+              />
+            ))}
+            <span className="al-art-dots" aria-hidden="true">
+              {HERO_SLIDES.map((slide, idx) => (
+                <i key={slide.src} className={idx === heroIndex ? "is-active" : undefined} />
+              ))}
+            </span>
+          </button>
 
           <div className="al-side-label" aria-hidden="true">
             ARTEX — AUTONOMOUS PENTEST CONSOLE // EVIDENCE READY

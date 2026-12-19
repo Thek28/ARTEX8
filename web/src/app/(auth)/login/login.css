@@ -196,18 +196,72 @@
   width: min(56%, 1024px);
   z-index: 2;
   overflow: hidden;
-  pointer-events: none;
+  display: block;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  font: inherit;
+  color: inherit;
+  text-align: inherit;
+  cursor: pointer;
+  -webkit-appearance: none;
+  appearance: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.al-art:focus-visible {
+  outline: 2px solid var(--al-red);
+  outline-offset: -2px;
 }
 
 .al-art img {
+  position: absolute;
+  inset: 0;
   display: block;
   width: 100%;
   height: 100%;
   object-fit: cover;
   object-position: 50% 16%;
+  opacity: 0;
+  transition: opacity 0.7s ease;
+  will-change: opacity;
   -webkit-user-select: none;
   user-select: none;
   -webkit-user-drag: none;
+}
+
+.al-art img.is-active {
+  opacity: 1;
+}
+
+/* 轮播指示条（随图片切换高亮） */
+.al-art-dots {
+  position: absolute;
+  right: 22px;
+  bottom: 20px;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  pointer-events: none;
+}
+
+.al-art-dots i {
+  display: block;
+  width: 16px;
+  height: 2px;
+  background: rgba(243, 237, 226, 0.35);
+  transition:
+    width 0.3s ease,
+    background 0.3s ease;
+}
+
+.al-art-dots i.is-active {
+  width: 26px;
+  background: var(--al-red);
+  box-shadow: 0 0 8px rgba(244, 61, 63, 0.7);
 }
 
 /* 左边缘渐隐，让立绘融进底色（Cindy 同款处理） */
@@ -238,6 +292,8 @@
   position: relative;
   z-index: 9;
   max-width: 560px;
+  /* 文案层不拦截点击：点击落在主视觉区域时仍能切换图片 */
+  pointer-events: none;
 }
 
 .al-micro {
@@ -950,6 +1006,19 @@
     height: 100%;
     object-fit: cover;
     object-position: 50% 18%;
+  }
+
+  .al-art-dots {
+    right: 14px;
+    bottom: 40px;
+  }
+
+  .al-art-dots i {
+    width: 14px;
+  }
+
+  .al-art-dots i.is-active {
+    width: 22px;
   }
 
   /* 立绘左缘 / 下缘渐隐，融进底色 */

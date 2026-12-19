@@ -13,17 +13,20 @@
  * 属于版权/溯源标记，不参与任何业务逻辑，也不做任何网络请求。
  */
 
-const TEXT = "@facai112113114";
+// 水印文案（一整句，按语义断成三行排进平铺瓦片）。
+const LINES = ["我隐匿于屏幕的微光之后，", "用指尖的韵律，", "在无声的数字荒原上种出玫瑰。"];
 
-/** 一块平铺单元：斜着写一行水印，做成 420×220 的瓦片。 */
+/** 一块平铺单元：斜着排三行水印，做成 460×340 的瓦片。 */
 function tileSvg(): string {
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="420" height="220">
-    <text x="10" y="120" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif"
-      font-size="20" font-weight="600" fill="currentColor" opacity="0.85"
-      transform="rotate(-24 10 120)">${TEXT}</text>
-    <text x="230" y="210" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif"
-      font-size="20" font-weight="600" fill="currentColor" opacity="0.85"
-      transform="rotate(-24 230 210)">${TEXT}</text>
+  // 每行 18px 字号、行距 80px；-24° 倾斜后最长一行上升约 95px，整体落在瓦片内不被裁切。
+  const rows = LINES.map((line, i) => {
+    const y = 110 + i * 80;
+    return `<text x="14" y="${y}" font-family="-apple-system,BlinkMacSystemFont,'PingFang SC','Microsoft YaHei','Segoe UI',Roboto,'Helvetica Neue',Arial,sans-serif"
+      font-size="18" font-weight="600" fill="currentColor" opacity="0.85"
+      transform="rotate(-24 14 ${y})">${line}</text>`;
+  }).join("\n    ");
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="460" height="340">
+    ${rows}
   </svg>`;
   return `url("data:image/svg+xml;utf8,${encodeURIComponent(svg)}")`;
 }

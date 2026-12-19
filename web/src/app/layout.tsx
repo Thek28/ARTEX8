@@ -7,6 +7,7 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import { APP_CONFIG } from "@/config/app-config";
 import { fontVars } from "@/lib/fonts/registry";
 import { DynamicBackdrop } from "@/components/dynamic-backdrop";
+import { GlowCharacters } from "@/components/glow-characters";
 import { ScreenWatermark } from "@/components/screen-watermark";
 import { PREFERENCE_DEFAULTS } from "@/lib/preferences/preferences-config";
 import { ThemeBootScript } from "@/scripts/theme-boot";
@@ -41,6 +42,7 @@ export default function RootLayout({ children }: Readonly<{ children: ReactNode 
       </head>
       <body className={`${fontVars} min-h-screen antialiased`}>
         <DynamicBackdrop />
+        <GlowCharacters />
         <TooltipProvider>
           <PreferencesStoreProvider
             themeMode={theme_mode}

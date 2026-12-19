@@ -39,6 +39,7 @@ func jsonResult(v any) (actool.Result, error) {
 //nolint:unused // used as the hostTools provider in wireAgentAugment
 func (s *Server) hostTools() ([]actool.CoreTool, map[string][]string) {
 	tools := append(s.m.HostTools(), s.orchestrationTools()...)
+	tools = append(tools, s.cveSearchTool()) // 本地公开 CVE 语料检索（系统工具，绑定见 tools 表）
 	tools = append(tools, s.findingRetestTools()...)
 	tools = append(tools, s.findingCheckTools()...) // 反证验证(verifier)host 工具
 	tools = append(tools, s.platformTools()...)     // 平台操作工具(建改 skill/工具/MCP，给 Auto 用)

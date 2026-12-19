@@ -152,7 +152,10 @@ export default function LoginPage() {
                   onChange={(e) => setPassword(e.target.value)}
                   placeholder={guestMode ? "请输入游客密码" : "请输入密码"}
                   autoFocus
-                  autoComplete="current-password"
+                  autoComplete="off"
+                  autoCapitalize="off"
+                  autoCorrect="off"
+                  spellCheck={false}
                   className="h-[46px] w-full rounded-[8px] border border-[rgba(231,234,239,0.28)] bg-transparent px-4 pr-11 text-[15px] text-[#e7eaef] outline-none transition-colors placeholder:text-[#5d6572] focus:border-[rgba(231,234,239,0.65)]"
                 />
                 <button

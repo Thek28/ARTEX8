@@ -1,0 +1,67 @@
+name: laowei412
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: laowei412-postgres
+    environment:
+      POSTGRES_DB: artex
+      POSTGRES_USER: artex
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
+      TZ: Asia/Shanghai
+    volumes:
+      - ./pgdata:/var/lib/postgresql/data
+    networks:
+      - laowei412-net
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U artex -d artex"]
+      interval: 10s
+      timeout: 5s
+      retries: 15
+
+  artex:
+    image: laowei-artex:0.4.8
+    container_name: laowei412-artex
+    environment:
+      ARTEX_HOME: /app
+      ARTEX_KB_DIR: /app/redteam
+      PGHOST: postgres
+      PGPORT: "5432"
+      PGUSER: artex
+      PGPASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
+      PGDATABASE: artex
+      TZ: Asia/Shanghai
+      ARTEX_GATE: "off"
+    volumes:
+      - ./artex:/app/artex:ro
+      - ./jwt.key:/app/jwt.key
+      - ./data:/app/data
+      - ./redteam:/app/redteam
+      - ./skills:/app/skills
+      - ./nuclei-templates:/app/nuclei-templates
+    ports:
+      - "127.0.0.1:18810:18787"
+      - "127.0.0.1:18811:18788"
+    cap_add:
+      - NET_RAW
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks:
+      - laowei412-net
+    restart: unless-stopped
+    shm_size: 1gb
+    mem_limit: 8g
+    pids_limit: 1024
+
+networks:
+  laowei412-net:
+    name: laowei412-net
+    driver: bridge
+    ipam:
+      config:
+        - subnet: 172.16.100.0/24
+          gateway: 172.16.100.1

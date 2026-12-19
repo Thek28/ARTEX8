@@ -196,8 +196,7 @@ const VISUAL_CSS = `
 .auth-cross { animation: auth-cross-spin 34s linear infinite reverse; }
 .auth-blip { animation: auth-blip 2.6s ease-in-out infinite; }
 .auth-logo {
-  filter: brightness(0) invert(1)
-          drop-shadow(0 0 10px color-mix(in oklab, var(--primary) 70%, transparent))
+  filter: drop-shadow(0 0 10px color-mix(in oklab, var(--primary) 70%, transparent))
           drop-shadow(0 0 26px color-mix(in oklab, ${NEON.violet} 55%, transparent));
   animation: auth-logo-breath 3.6s ease-in-out infinite;
 }
@@ -349,7 +348,7 @@ export function AuthVisual() {
 
       {/* logo */}
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img src="/logo.png" alt="ARTEX" width={160} height={160} className="auth-logo relative" />
+      <img src="/logo-light.png" alt="ARTEX" width={160} height={160} className="auth-logo relative" />
     </div>
   );
 }

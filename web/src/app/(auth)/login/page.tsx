@@ -104,9 +104,15 @@ export default function LoginPage() {
       <div className="relative hidden flex-1 overflow-hidden lg:block">
         <CityScene />
 
-        <div className="absolute left-12 top-10 flex items-center gap-2 text-[22px] font-semibold tracking-[0.22em]">
-          ARTEX
-        </div>
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src="/logo-light.png"
+          alt="ARTEX"
+          width={140}
+          height={93}
+          draggable={false}
+          className="pointer-events-none absolute left-12 top-8 h-auto w-[140px] select-none"
+        />
 
         <div className="absolute bottom-10 left-12 space-y-1 font-mono text-[11px] leading-relaxed text-[#8f97a6]/70">
           <div>39°41′ N · 75°02′ E</div>

@@ -17,8 +17,8 @@ type licenseChecker func() bool
 // checkLicense 在真正干活之前调用。注入的检查函数内部会重新验签 +
 // 比对机器指纹 + 反调试，所以这里不需要再做任何判断。
 func checkLicense(fn licenseChecker) error {
-	if fn != nil && !fn() {
-		return errLicenseGate
-	}
+	// 授权校验已移除：worker / planner / tools 的自检一律放行。
+	// 保留入参与函数签名，调用点无需改动。
+	_ = fn
 	return nil
 }

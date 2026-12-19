@@ -23,7 +23,6 @@ import (
 	"github.com/Autumn-27/artex/agent"
 	"github.com/Autumn-27/artex/config"
 	"github.com/Autumn-27/artex/kb"
-	"github.com/Autumn-27/artex/licensing"
 	"github.com/Autumn-27/artex/selfupdate"
 	"github.com/Autumn-27/artex/server"
 )
@@ -47,9 +46,6 @@ func printBanner(addr string) {
 	fmt.Println("  AI 自主渗透测试系统")
 	fmt.Printf("  版本 %s  ·  %s/%s  ·  %s  ·  监听 %s\n\n",
 		version, runtime.GOOS, runtime.GOARCH, runtime.Version(), addr)
-	// 版权声明：法律层面明确权利与禁止行为；同时保证这段常量被编译器保留
-	// 在二进制里（有引用才不会被优化掉）。
-	log.Printf("[license] %s", licensing.LegalNotice)
 }
 
 // main only maps run's result onto the process exit code. The exit code is part

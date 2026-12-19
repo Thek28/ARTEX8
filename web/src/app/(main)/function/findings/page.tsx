@@ -13,6 +13,7 @@ import {
   InfoIcon,
   SearchIcon,
   ShieldAlertIcon,
+  SlidersHorizontalIcon,
   TriangleAlertIcon,
 } from "lucide-react";
 import { toast } from "sonner";
@@ -140,6 +141,7 @@ const SEVERITY_DOT: Record<string, string> = {
 
 export default function FindingsPage() {
   const [view, setView] = React.useState<FindingView>("flat");
+  const [mobileFiltersOpen, setMobileFiltersOpen] = React.useState(false);
   const [severity, setSeverity] = React.useState<"all" | Severity>("all");
   const [status, setStatus] = React.useState<"all" | FindingStatus>("all");
   const [vulnclass, setVulnclass] = React.useState<string>("all");
@@ -828,6 +830,14 @@ export default function FindingsPage() {
       </CardContent>
     </Card>
   );
+  const activeFilterCount = [
+    severity !== "all",
+    surface !== "all",
+    status !== "all",
+    task !== "all",
+    vulnclass !== "all",
+    query.trim() !== "",
+  ].filter(Boolean).length;
 
   return (
     <div className="flex flex-1 flex-col gap-4 md:gap-6">
@@ -837,8 +847,13 @@ export default function FindingsPage() {
           <p className="text-muted-foreground text-sm">跨任务漏洞汇总</p>
         </div>
       </div>
-      <div className="flex min-h-0 flex-1 gap-4 md:gap-6">
-        <aside className="w-64 shrink-0 space-y-4 overflow-y-auto">
+      <div className="flex min-h-0 flex-1 flex-col gap-4 lg:flex-row lg:gap-6">
+        <aside
+          className={cn(
+            "w-full shrink-0 space-y-4 overflow-y-auto max-lg:max-h-[60vh] lg:block lg:w-64",
+            mobileFiltersOpen ? "block" : "hidden",
+          )}
+        >
           <Card className="gap-0 py-2">
             <CardHeader className="px-3 py-2">
               <CardTitle className="flex items-center gap-2 text-sm">
@@ -942,6 +957,22 @@ export default function FindingsPage() {
 
         <div className="flex min-h-0 min-w-0 flex-1 flex-col gap-3">
           <div className="flex flex-wrap items-center gap-2">
+            <Button
+              type="button"
+              size="sm"
+              variant="outline"
+              className="lg:hidden"
+              aria-expanded={mobileFiltersOpen}
+              onClick={() => setMobileFiltersOpen((v) => !v)}
+            >
+              <SlidersHorizontalIcon data-icon="inline-start" />
+              {mobileFiltersOpen ? "收起筛选" : "筛选"}
+              {activeFilterCount > 0 ? (
+                <span className="ml-1 rounded-full bg-primary/15 px-1.5 text-[10px] text-primary">
+                  {activeFilterCount}
+                </span>
+              ) : null}
+            </Button>
             <Tabs value={view} onValueChange={(v) => setView(v as FindingView)}>
               <TabsList>
                 <TabsTrigger value="flat">全部发现</TabsTrigger>

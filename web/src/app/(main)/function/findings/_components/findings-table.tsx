@@ -141,8 +141,100 @@ export function FindingsTable({
   }
 
   return (
-    /* 固定列宽保证展开内容不撑开表格；窄屏只在表格内部横向滚动。 */
-    <Table className="min-w-[60rem] table-fixed">
+    <>
+      {/* 移动端使用纵向卡片，避免宽表格只能看到一小块并依赖横向拖动。 */}
+      <div className="flex flex-col gap-2 p-3 md:hidden">
+        {items.length === 0 ? (
+          <p className="py-10 text-center text-sm text-muted-foreground">没有匹配的发现。</p>
+        ) : (
+          items.map((f) => {
+            const rowKey = findingRowKey(f);
+            const title = f.name || f.vulnclass || "未分类";
+            return (
+              <div key={rowKey} className="rounded-lg border bg-card p-3">
+                <div className="flex items-start gap-2">
+                  {f.finding_id ? (
+                    <Checkbox
+                      className="mt-0.5 shrink-0"
+                      checked={selectedIds.has(f.finding_id)}
+                      onCheckedChange={(c) => onToggleSelected(f.finding_id as string, c === true)}
+                      aria-label="选择该漏洞"
+                    />
+                  ) : null}
+                  <div className="min-w-0 flex-1">
+                    <div className="flex flex-wrap items-center gap-1.5">
+                      <StatusBadge domain="severity" value={f.severity} dot />
+                      <StatusBadge domain="finding" value={f.status} dot />
+                    </div>
+                    {f.finding_id ? (
+                      <Link
+                        href={`/function/findings/detail?id=${f.finding_id}`}
+                        className="mt-1.5 block break-words font-medium leading-snug hover:text-primary hover:underline"
+                      >
+                        {title}
+                      </Link>
+                    ) : (
+                      <span className="mt-1.5 block break-words font-medium leading-snug">{title}</span>
+                    )}
+                    {f.summary ? (
+                      <p className="mt-1 break-words text-xs leading-relaxed text-muted-foreground">{f.summary}</p>
+                    ) : null}
+                  </div>
+                </div>
+                {f.assets && f.assets.length > 0 ? (
+                  <div className="mt-2 flex flex-wrap gap-1">
+                    {f.assets.slice(0, 4).map((a) => (
+                      <code
+                        key={a.id}
+                        className="max-w-full truncate rounded bg-muted px-1.5 py-0.5 font-mono text-[11px]"
+                        title={`${a.type} · ${a.label}`}
+                      >
+                        {a.label}
+                      </code>
+                    ))}
+                    {f.assets.length > 4 ? (
+                      <span className="text-[11px] text-muted-foreground">+{f.assets.length - 4}</span>
+                    ) : null}
+                  </div>
+                ) : null}
+                <div className="mt-2 flex flex-wrap items-center gap-1.5">
+                  <Badge variant="outline">流量证据 {f.traffic_count ?? 0} 条</Badge>
+                  {(f.repro_step_count ?? 0) > 0 ? (
+                    <Badge variant="secondary">复现 {f.repro_step_count} 步</Badge>
+                  ) : null}
+                </div>
+                <div className="mt-2 flex flex-wrap items-center justify-between gap-1 text-xs text-muted-foreground">
+                  {f.task_id ? (
+                    <Link
+                      href={`/function/tasks/detail?id=${f.task_id}`}
+                      className="inline-flex min-w-0 max-w-full items-center gap-1 text-primary hover:underline"
+                      title={f.task_description}
+                    >
+                      <span className="truncate">{f.task_description}</span>
+                      <ArrowUpRightIcon className="size-3 shrink-0" />
+                    </Link>
+                  ) : (
+                    <span>—</span>
+                  )}
+                  <span className="shrink-0 tabular-nums">{fmtTime(f.ts)}</span>
+                </div>
+                {f.finding_id ? (
+                  <div className="mt-2 flex justify-end">
+                    <Button size="sm" variant="outline" asChild>
+                      <Link href={`/function/findings/detail?id=${f.finding_id}`}>
+                        查看详情 <ArrowUpRightIcon />
+                      </Link>
+                    </Button>
+                  </div>
+                ) : null}
+              </div>
+            );
+          })
+        )}
+      </div>
+      {/* 桌面端：固定列宽保证展开内容不撑开表格。 */}
+      <div className="hidden md:block">
+      <Table className="min-w-[60rem] table-fixed">
       <TableHeader>
         <TableRow>
           <TableHead className="w-8">
@@ -455,6 +547,8 @@ export function FindingsTable({
           </TableRow>
         )}
       </TableBody>
-    </Table>
+      </Table>
+      </div>
+    </>
   );
 }

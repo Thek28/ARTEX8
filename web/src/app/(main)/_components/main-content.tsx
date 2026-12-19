@@ -60,11 +60,11 @@ function MainContentInner({ children }: { children: ReactNode }) {
     <>
       <header
         className={cn(
-          "flex h-12 shrink-0 items-center gap-2 border-b transition-[width,height] ease-linear group-has-data-[collapsible=icon]/sidebar-wrapper:h-12",
+          "flex shrink-0 flex-col border-b transition-[width,height] ease-linear md:h-12 md:flex-row md:items-center md:gap-2",
           "[html[data-navbar-style=sticky]_&]:sticky [html[data-navbar-style=sticky]_&]:top-0 [html[data-navbar-style=sticky]_&]:z-50 [html[data-navbar-style=sticky]_&]:overflow-hidden [html[data-navbar-style=sticky]_&]:rounded-t-[inherit] [html[data-navbar-style=sticky]_&]:bg-background/50 [html[data-navbar-style=sticky]_&]:backdrop-blur-md",
         )}
       >
-        <div className="relative flex w-full min-w-0 items-center gap-3 px-4 lg:gap-4 lg:px-6">
+        <div className="relative flex h-12 w-full min-w-0 items-center gap-3 px-4 lg:gap-4 lg:px-6">
           <div className="flex shrink-0 items-center gap-1 lg:gap-2">
             <SidebarTrigger className="-ml-1" />
             <Separator
@@ -76,7 +76,7 @@ function MainContentInner({ children }: { children: ReactNode }) {
           {/* 出口 IP：相对整行绝对居中。
               原来用 flex-1 居中，中心点会受左右两块内容宽度影响，
               和任务页内容区的资源条对不上同一条线。 */}
-          <div className="pointer-events-none absolute left-1/2 -translate-x-1/2">
+          <div className="pointer-events-none absolute left-1/2 hidden -translate-x-1/2 md:block">
             <div className="pointer-events-auto">
               <EgressIpNavbar />
             </div>
@@ -98,6 +98,10 @@ function MainContentInner({ children }: { children: ReactNode }) {
             <ThemeSwitcher />
             <AccountSwitcher users={[currentUser]} />
           </div>
+        </div>
+        {/* 移动端出口 IP 独占第二行，避免与版本、设置按钮重叠 */}
+        <div className="flex min-w-0 max-w-full justify-center overflow-hidden px-3 pb-2 md:hidden [&:empty]:hidden">
+          <EgressIpNavbar />
         </div>
       </header>
       <div className="relative z-10 flex min-h-0 min-w-0 flex-1 flex-col overflow-x-hidden p-4 has-data-[content-padding=false]:p-0 md:p-6 md:has-data-[content-padding=false]:p-0">

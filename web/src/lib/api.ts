@@ -369,9 +369,14 @@ export async function http<T>(path: string, init?: RequestInit): Promise<T> {
     } catch {
       // Keep the status-based fallback for empty or non-JSON error responses.
     }
-    // 授权闸：后端在「需要激活」时返回 403。统一在这里广播事件，
-    // 根布局上的 LicenseDialog 接住并弹激活框 —— 调用方不必各自处理。
-    if (r.status === 403 && typeof window !== "undefined") {
+    // 注意：403 不一定代表需要激活（例如权限不足、只读模式、业务校验等）。
+    // 只有后端授权闸返回的明确错误文案才触发激活弹窗，避免普通 403 误弹授权码窗口。
+    if (
+      r.status === 403 &&
+      typeof window !== "undefined" &&
+      message.includes("需要激活") &&
+      message.includes("授权")
+    ) {
       window.dispatchEvent(new CustomEvent("artex:license-required", { detail: message }));
     }
     throw new Error(message);

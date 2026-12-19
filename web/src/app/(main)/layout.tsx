@@ -5,10 +5,7 @@ import * as React from "react";
 
 import { AppSidebar } from "@/app/(main)/_components/sidebar/app-sidebar";
 import { GuestReadOnlyBanner } from "@/components/guest-readonly-banner";
-import { LicenseDialog } from "@/components/license-dialog";
-import { LicenseGate } from "@/components/license-gate";
 import { SidebarInset, SidebarProvider } from "@/components/ui/sidebar";
-import { api } from "@/lib/api";
 import { auth } from "@/lib/auth";
 import { getClientCookie } from "@/lib/cookie.client";
 import {
@@ -49,27 +46,6 @@ export default function Layout({ children }: Readonly<{ children: ReactNode }>) 
     }
   }, []);
 
-  // 授权状态：未激活时整个主界面换成激活页。
-  // 后端 requireLicense 已经把除登录/激活外的 API 全拦成 403，渲染主界面只会
-  // 得到一片报错，不如直接给激活页。查不到状态时按「未激活」处理 —— 宁可让
-  // 用户看到激活页，也不给未知状态放行。
-  const [licState, setLicState] = React.useState<"loading" | "ok" | "required">("loading");
-  React.useEffect(() => {
-    if (!authed) return;
-    let alive = true;
-    api
-      .licenseStatus()
-      .then((s) => {
-        if (alive) setLicState(s.active ? "ok" : "required");
-      })
-      .catch(() => {
-        if (alive) setLicState("required");
-      });
-    return () => {
-      alive = false;
-    };
-  }, [authed]);
-
   const defaultOpen = typeof document === "undefined" ? true : getClientCookie("sidebar_state") !== "false";
   const variant = readPref<SidebarVariant>(
     "sidebar_variant",
@@ -83,8 +59,6 @@ export default function Layout({ children }: Readonly<{ children: ReactNode }>) 
   );
 
   if (!authed) return null;
-  if (licState === "loading") return null;
-  if (licState === "required") return <LicenseGate />;
 
   return (
     <SidebarProvider
@@ -109,7 +83,6 @@ export default function Layout({ children }: Readonly<{ children: ReactNode }>) 
         <MainContent>{children}</MainContent>
       </SidebarInset>
       <GuestReadOnlyBanner />
-      <LicenseDialog />
     </SidebarProvider>
   );
 }

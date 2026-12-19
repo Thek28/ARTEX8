@@ -647,11 +647,17 @@ func (s *Server) authStatus(w http.ResponseWriter, r *http.Request) {
 	// 游客开关只暴露"有没有",不暴露密码。读不到就按未开启处理(登录页少一个
 	// 按钮,不影响管理员登录)。
 	guestHash, _, _ := pg.GetSetting(authGuestPassKey)
-	writeJSON(w, 200, map[string]any{
+	resp := map[string]any{
 		"initialized":    hash != "",
 		"guest_enabled":  guestHash != "",
 		"guest_username": guestUsername,
-	})
+	}
+	// 登录人机验证（Cap）：只在配置齐全时下发公开部分（site key 与质询入口），
+	// secret 永远只留在服务端环境变量里。
+	if cfg := s.captchaConfig(); cfg.Enabled {
+		resp["captcha"] = cfg
+	}
+	writeJSON(w, 200, resp)
 }
 
 // POST /api/auth/init — sets the password for the first time; rejected if already set.
@@ -827,12 +833,39 @@ func (s *Server) authLogin(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	var req struct {
-		Username string `json:"username"`
-		Password string `json:"password"`
+		Username     string `json:"username"`
+		Password     string `json:"password"`
+		CaptchaToken string `json:"captcha_token"`
 	}
 	if err := decode(r, &req); err != nil {
 		writeErr(w, 400, "请求格式错误")
 		return
+	}
+	// 人机验证（Cap）：在查密码之前先核销一次性 token，挡住自动化爆破。
+	// 未配置 ARTEX_CAP_* 时整段跳过，登录行为与旧版一致。
+	if cfg := s.captchaConfig(); cfg.Enabled {
+		token := strings.TrimSpace(req.CaptchaToken)
+		if token == "" {
+			writeErr(w, 400, "请先完成人机验证")
+			return
+		}
+		if len(token) > 4096 {
+			s.noteLoginFail(ip, "captcha-malformed")
+			writeErr(w, 403, "人机验证失败，请重新完成验证")
+			return
+		}
+		ok, detail, err := verifyCaptchaToken(r.Context(), token)
+		if err != nil {
+			log.Printf("[auth] 人机验证服务不可用: %v", err)
+			writeErr(w, 503, "人机验证服务暂不可用，请稍后重试")
+			return
+		}
+		if !ok {
+			log.Printf("[auth] 人机验证未通过: %s", detail)
+			s.noteLoginFail(ip, "captcha")
+			writeErr(w, 403, "人机验证失败，请重新完成验证")
+			return
+		}
 	}
 	// 游客分支:独立密码,独立角色。没设游客密码就等于游客入口没开,
 	// 不能让空密码登进来。

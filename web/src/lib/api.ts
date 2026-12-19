@@ -351,6 +351,19 @@ export async function http<T>(path: string, init?: RequestInit): Promise<T> {
     }
   }
   if (r.status === 401) {
+    // 登录接口的 401 是「用户名或密码错误」这类业务结果，必须把后端文案交回
+    // 登录页展示，不能整页跳回 /login：那会清空输入、丢掉错误提示，还会让
+    // 已通过的人机验证（一次性 token）作废、被迫重验。
+    if (path.startsWith("/auth/login")) {
+      let message = "用户名或密码错误";
+      try {
+        const payload = (await r.json()) as { error?: unknown };
+        if (typeof payload.error === "string" && payload.error.trim()) message = payload.error.trim();
+      } catch {
+        // 保持默认文案
+      }
+      throw new Error(message);
+    }
     if (typeof window !== "undefined") {
       localStorage.removeItem("artex_token");
       document.cookie = "artex_token=; path=/; max-age=0";
@@ -379,7 +392,7 @@ export async function http<T>(path: string, init?: RequestInit): Promise<T> {
     ) {
       window.dispatchEvent(new CustomEvent("artex:license-required", { detail: message }));
     }
-    throw new Error(message);
+      throw new Error(message);
   }
   if (r.status === 204) return undefined as T;
   return r.json();
@@ -693,10 +706,20 @@ export const api = {
 
   // ---- auth ----
   // guest_enabled/guest_username:后端 0.3.64 起返回,登录页据此显示游客入口。
-  authStatus: () => get<{ initialized: boolean; guest_enabled?: boolean; guest_username?: string }>("/auth/status"),
+  authStatus: () =>
+    get<{
+      initialized: boolean;
+      guest_enabled?: boolean;
+      guest_username?: string;
+      // 登录人机验证（Cap）公开配置；后端未配置时为 undefined。
+      captcha?: { enabled: boolean; site_key: string; api_endpoint: string };
+    }>("/auth/status"),
   // role:admin(空)/guest。游客 token 只能读,写接口会被后端 403。
-  login: (username: string, password: string) =>
-    post<{ token: string; role?: string }>("/auth/login", { username, password }),
+  login: (username: string, password: string, captchaToken?: string) =>
+    post<{ token: string; role?: string }>(
+      "/auth/login",
+      captchaToken ? { username, password, captcha_token: captchaToken } : { username, password },
+    ),
   me: () => get<{ role: string; guest: boolean }>("/me"),
   // 管理员设置/关闭游客只读入口。密码传空串 = 关闭。
   // 注意路径:不是 /auth/guest。后端 /api/auth/* 整段免鉴权,游客配置接口

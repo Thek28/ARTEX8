@@ -732,6 +732,66 @@
   color: #cfc7be;
 }
 
+/* ── 人机验证（Cap 官方 cap-widget，自托管脚本；配色贴合登录页红黑风格）──── */
+.al-captcha {
+  position: relative;
+  margin: 1px 0 1px;
+}
+
+.al-captcha cap-widget {
+  display: block;
+  width: 100%;
+  --cap-widget-width: 100%;
+  --cap-widget-height: 42px;
+  --cap-widget-padding: 0 13px;
+  --cap-gap: 10px;
+  --cap-background: rgba(255, 255, 255, 0.02);
+  --cap-color: #e9e2d7;
+  --cap-border-color: rgba(243, 237, 226, 0.16);
+  --cap-border-radius: 0px;
+  --cap-font: var(--al-sans);
+  --cap-font-size: 12.5px;
+  --cap-font-weight: 500;
+  --cap-checkbox-size: 18px;
+  --cap-checkbox-margin: 0px;
+  --cap-checkbox-border: 1.5px solid rgba(244, 61, 63, 0.85);
+  --cap-checkbox-border-radius: 2px;
+  --cap-checkbox-background: rgba(244, 61, 63, 0.08);
+  --cap-spinner-color: #f43d3f;
+  --cap-spinner-background-color: rgba(243, 237, 226, 0.14);
+  --cap-spinner-thickness: 2px;
+  --cap-focus-ring: rgba(244, 61, 63, 0.55);
+  --cap-troubleshoot-color: #ff7a6e;
+  --cap-invalid-border-color: #f43d3f;
+  --cap-invalid-ring-color: rgba(244, 61, 63, 0.25);
+  --cap-checkmark: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23f43d3f' stroke-width='3.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7'/%3E%3C/svg%3E");
+  --cap-error-cross: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23f43d3f' stroke-width='3.4' stroke-linecap='round'%3E%3Cpath d='M6 6l12 12M18 6L6 18'/%3E%3C/svg%3E");
+}
+
+/* 脚本尚未升级为自定义元素时的占位，避免登录卡高度跳动 */
+.al-captcha cap-widget:not(:defined) {
+  display: flex;
+  align-items: center;
+  height: 42px;
+  padding: 0 13px;
+  border: 1px solid rgba(243, 237, 226, 0.16);
+  background: rgba(255, 255, 255, 0.02);
+  color: #8f8782;
+  font-family: var(--al-sans);
+  font-size: 12px;
+}
+
+.al-captcha cap-widget:not(:defined)::before {
+  content: "正在加载人机验证…";
+}
+
+.al-captcha-error {
+  margin: 6px 0 0;
+  font-size: 11px;
+  line-height: 1.5;
+  color: #ff6f6f;
+}
+
 /* ── 底部跑马灯 ─────────────────────────────────────────────────── */
 .al-ticker {
   position: absolute;
@@ -880,6 +940,15 @@
   }
 
   .al-input {
+    height: 36px;
+  }
+
+  .al-captcha cap-widget {
+    --cap-widget-height: 36px;
+    --cap-checkbox-size: 16px;
+  }
+
+  .al-captcha cap-widget:not(:defined) {
     height: 36px;
   }
 }
@@ -1167,6 +1236,19 @@
     height: 42px;
   }
 
+  .al-captcha cap-widget {
+    --cap-widget-height: 46px;
+    --cap-widget-padding: 0 12px;
+    --cap-gap: 10px;
+    --cap-font-size: 13px;
+    --cap-checkbox-size: 20px;
+  }
+
+  .al-captcha cap-widget:not(:defined) {
+    height: 46px;
+    font-size: 13px;
+  }
+
   .al-agree {
     gap: 6px;
     margin-top: 10px;
@@ -1431,6 +1513,18 @@
   .al-input[readonly],
   .al-input.al-input-password {
     font-size: 13px;
+  }
+
+  .al-captcha cap-widget {
+    --cap-widget-height: 34px;
+    --cap-widget-padding: 0 10px;
+    --cap-font-size: 11px;
+    --cap-checkbox-size: 15px;
+  }
+
+  .al-captcha cap-widget:not(:defined) {
+    height: 34px;
+    font-size: 11px;
   }
 
   .al-eye {

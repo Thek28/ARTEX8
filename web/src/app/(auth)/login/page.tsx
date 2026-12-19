@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { createElement, useEffect, useRef, useState } from "react";
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -33,6 +33,9 @@ const HERO_SLIDES = [
 ];
 const HERO_INTERVAL_MS = 10_000;
 
+// 登录人机验证（Cap）公开配置，由 /api/auth/status 下发；后端未配置时为 null。
+type CaptchaConfig = { enabled: boolean; site_key: string; api_endpoint: string };
+
 export default function LoginPage() {
   const router = useRouter();
   const [password, setPassword] = useState("");
@@ -49,6 +52,11 @@ export default function LoginPage() {
   const passwordRef = useRef<HTMLInputElement>(null);
   const [heroIndex, setHeroIndex] = useState(0);
   const heroTimerRef = useRef<number | null>(null);
+  const [captcha, setCaptcha] = useState<CaptchaConfig | null>(null);
+  const [captchaToken, setCaptchaToken] = useState("");
+  const [captchaWidgetReady, setCaptchaWidgetReady] = useState(false);
+  const [captchaError, setCaptchaError] = useState("");
+  const capWidgetRef = useRef<HTMLElement | null>(null);
 
   // 主视觉轮播：每 10 秒自动切到下一张；点击图片立即切换并重新计时。
   useEffect(() => {
@@ -97,9 +105,16 @@ export default function LoginPage() {
     }
     api
       .authStatus()
-      .then(({ initialized, guest_enabled }) => {
+      .then(({ initialized, guest_enabled, captcha: captchaCfg }) => {
         if (!initialized) router.replace("/setup");
         setGuestEnabled(Boolean(guest_enabled));
+        if (captchaCfg?.enabled && captchaCfg.site_key && captchaCfg.api_endpoint) {
+          setCaptcha({
+            enabled: true,
+            site_key: captchaCfg.site_key,
+            api_endpoint: captchaCfg.api_endpoint,
+          });
+        }
       })
       .catch(() => setError("无法连接到后端服务"))
       .finally(() => setChecking(false));
@@ -114,27 +129,134 @@ export default function LoginPage() {
     }
   }, [checking]);
 
+  // 加载自托管的 Cap 验证组件（cap-widget）及其 WASM 求解器。
+  // 只有后端启用了人机验证才加载；脚本来自本站 /artex/cap/，不依赖外部 CDN。
+  useEffect(() => {
+    if (!captcha?.enabled || typeof window === "undefined") return;
+    let cancelled = false;
+    const w = window as unknown as Record<string, unknown>;
+    // 必须在组件开始求解前设置：把求解器指向本站静态文件（原版默认走 jsDelivr）。
+    w.CAP_CUSTOM_WASM_URL = "/artex/cap/cap_wasm_bg.wasm";
+    w.CAP_CUSTOM_HASHWX_URL = "/artex/cap/hashwx.wasm";
+    const markReady = () => {
+      if (!cancelled) setCaptchaWidgetReady(true);
+    };
+    if (window.customElements?.get("cap-widget")) {
+      markReady();
+      return;
+    }
+    let script = document.querySelector<HTMLScriptElement>("script[data-artex-cap-widget]");
+    if (script) {
+      script.addEventListener("load", markReady);
+      return () => {
+        cancelled = true;
+        script?.removeEventListener("load", markReady);
+      };
+    }
+    script = document.createElement("script");
+    script.src = "/artex/cap/cap-widget.min.js";
+    script.async = true;
+    script.dataset.artexCapWidget = "1";
+    script.addEventListener("load", markReady);
+    script.addEventListener("error", () => {
+      if (!cancelled) setCaptchaError("人机验证组件加载失败，请刷新页面重试");
+    });
+    document.head.appendChild(script);
+    return () => {
+      cancelled = true;
+      script?.removeEventListener("load", markReady);
+    };
+  }, [captcha?.enabled]);
+
+  // 订阅组件事件：求解成功拿到一次性 token；出错/重置时清空。
+  useEffect(() => {
+    if (!captcha?.enabled || !captchaWidgetReady) return;
+    const el = capWidgetRef.current;
+    if (!el) return;
+    // 隐藏组件右下角的 "Cap" 署名链接（登录卡空间有限，视觉上只保留验证状态）。
+    // 组件会在初始化与每次求解时把该链接重新挂回阴影 DOM，用观察器即时移除；
+    // 组件本身的 Apache-2.0 许可与版权声明仍随 /artex/cap/LICENSE 保留。
+    const shadow = el.shadowRoot;
+    const hideCredits = () => {
+      shadow?.querySelectorAll(".credits").forEach((node) => node.remove());
+    };
+    let creditsObserver: MutationObserver | null = null;
+    if (shadow) {
+      creditsObserver = new MutationObserver(hideCredits);
+      creditsObserver.observe(shadow, { childList: true, subtree: true });
+      hideCredits();
+    }
+    const onSolve = (event: Event) => {
+      const detail = (event as CustomEvent<{ token?: string }>).detail;
+      setCaptchaToken(typeof detail?.token === "string" ? detail.token : "");
+      setCaptchaError("");
+      hideCredits();
+    };
+    const onError = (event: Event) => {
+      const detail = (event as CustomEvent<{ code?: string; message?: string }>).detail;
+      setCaptchaToken("");
+      setCaptchaError("人机验证未完成，请点击验证框重试");
+      if (detail?.code) console.warn("[cap] error:", detail.code, detail.message ?? "");
+    };
+    const onReset = () => setCaptchaToken("");
+    el.addEventListener("solve", onSolve);
+    el.addEventListener("error", onError);
+    el.addEventListener("reset", onReset);
+    return () => {
+      el.removeEventListener("solve", onSolve);
+      el.removeEventListener("error", onError);
+      el.removeEventListener("reset", onReset);
+      creditsObserver?.disconnect();
+    };
+  }, [captcha?.enabled, captchaWidgetReady]);
+
+  // 重置验证组件（登录失败后 token 已被核销，必须重新验证）。
+  function resetCaptcha() {
+    setCaptchaToken("");
+    const el = capWidgetRef.current as (HTMLElement & { reset?: () => void }) | null;
+    try {
+      el?.reset?.();
+    } catch {
+      // 组件尚未升级完成时忽略
+    }
+  }
+
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
     if (!agreed) {
       setError("请先阅读并同意《使用须知》");
       return;
     }
+    if (captcha?.enabled && !captchaToken) {
+      setError("请先完成人机验证");
+      return;
+    }
     setLoading(true);
     setError("");
     try {
-      const { token } = await api.login(guestMode ? "guest" : "ARTEX", password);
+      const { token } = await api.login(
+        guestMode ? "guest" : "ARTEX",
+        password,
+        captcha?.enabled ? captchaToken : undefined,
+      );
       auth.setToken(token);
       window.location.replace(guestMode ? "/function/tasks?guest=1" : "/function/tasks");
     } catch (e) {
       const msg = e instanceof Error ? e.message : "";
-      setError(
-        msg.includes("游客入口未开启")
-          ? "游客入口未开启"
-          : guestMode
-            ? "游客密码错误"
-            : "用户名或密码错误",
-      );
+      if (msg.includes("人机验证") || msg.includes("登录失败次数过多") || msg.includes("暂不可用")) {
+        // 验证失败 / 被限速 / 服务暂不可用：直接展示后端给出的具体原因
+        setError(msg);
+      } else {
+        setError(
+          msg.includes("游客入口未开启")
+            ? "游客入口未开启"
+            : guestMode
+              ? "游客密码错误"
+              : "用户名或密码错误",
+        );
+      }
+      // 任何一次登录失败后旧 token 都已失效（一次性核销），重置验证框等待重新验证
+      if (captcha?.enabled) resetCaptcha();
     } finally {
       setLoading(false);
     }
@@ -292,6 +414,29 @@ export default function LoginPage() {
                 </div>
               </div>
 
+              {captcha?.enabled && (
+                <div className="al-captcha">
+                  {createElement("cap-widget", {
+                    ref: (node: HTMLElement | null) => {
+                      capWidgetRef.current = node;
+                    },
+                    "data-cap-api-endpoint": captcha.api_endpoint,
+                    "data-cap-theme": "dark",
+                    "data-cap-lang": "zh-cn",
+                    "data-cap-i18n-initial-state": "点击完成人机验证",
+                    "data-cap-i18n-verifying-label": "正在验证…",
+                    "data-cap-i18n-solved-label": "验证通过",
+                    "data-cap-i18n-error-label": "验证失败，点击重试",
+                    "data-cap-i18n-verify-again-label": "重新验证",
+                  })}
+                  {captchaError && (
+                    <p className="al-captcha-error" role="alert">
+                      {captchaError}
+                    </p>
+                  )}
+                </div>
+              )}
+
               <div>
                 <div className="al-agree">
                   <Checkbox
@@ -322,7 +467,11 @@ export default function LoginPage() {
                 </p>
               )}
 
-              <button type="submit" disabled={loading || !password || !agreed} className="al-submit">
+              <button
+                type="submit"
+                disabled={loading || !password || !agreed || (Boolean(captcha?.enabled) && !captchaToken)}
+                className="al-submit"
+              >
                 {loading ? "登录中…" : guestMode ? "以游客身份查看" : "登录"}
                 <ArrowRight aria-hidden="true" />
               </button>

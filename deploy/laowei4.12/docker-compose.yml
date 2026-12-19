@@ -33,6 +33,11 @@ services:
       PGDATABASE: artex
       TZ: Asia/Shanghai
       ARTEX_GATE: "off"
+    # 登录人机验证（Cap）配置：ARTEX_CAP_VERIFY_URL / ARTEX_CAP_SECRET /
+    # ARTEX_CAP_SITE_KEY / ARTEX_CAP_API_ENDPOINT。文件不存在则功能不启用。
+    env_file:
+      - path: .captcha.env
+        required: false
     volumes:
       - ./artex:/app/artex:ro
       - ./jwt.key:/app/jwt.key

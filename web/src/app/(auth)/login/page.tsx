@@ -2,18 +2,29 @@
 
 import { useEffect, useRef, useState } from "react";
 
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 
 import { AlertTriangle, ArrowRight, Eye, EyeOff, ShieldCheck } from "lucide-react";
 
-import { CityScene } from "@/components/city-scene";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Dialog, DialogClose, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
 import { api } from "@/lib/api";
 import { auth } from "@/lib/auth";
+
+import "./login.css";
+
+// 底部跑马灯文案（纯装饰，不含任何版本信息）。
+const TICKER_WORDS = [
+  "ARTEX",
+  "执行有据，漏洞可见",
+  "AGENTS × TOOLS",
+  "EVIDENCE FIRST",
+  "DESKTOP + MOBILE",
+  "SELF-HOSTED",
+  "自主渗透测试控制台",
+];
 
 export default function LoginPage() {
   const router = useRouter();
@@ -92,132 +103,175 @@ export default function LoginPage() {
 
   if (checking) {
     return (
-      <div role="status" className="flex min-h-dvh items-center justify-center text-muted-foreground">
+      <div
+        role="status"
+        className="flex min-h-dvh items-center justify-center bg-[#09090b] font-mono text-xs tracking-[0.18em] text-[#8f97a6]"
+      >
         正在检查登录状态…
       </div>
     );
   }
 
   return (
-    <div className="relative flex h-dvh w-full overflow-hidden bg-[#07090d] text-[#e7eaef]">
-      {/* ── 左：行星 / 地平线场景 ─────────────────────────────────────── */}
-      <div className="relative hidden flex-1 overflow-hidden lg:block">
-        <CityScene />
+    <div className="artex-login">
+      {/* 背景层：近黑底 + 网格 */}
+      <div className="al-sky" aria-hidden="true" />
+      <div className="al-grid" aria-hidden="true" />
 
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img
-          src="/logo-light.png"
-          alt="ARTEX"
-          width={140}
-          height={93}
-          draggable={false}
-          className="pointer-events-none absolute left-12 top-8 h-auto w-[140px] select-none"
-        />
+      {/* 顶栏：品牌 + 站内导航 + 状态（不展示版本号） */}
+      <header className="al-topbar">
+        <Link href="/login" className="al-brand" aria-label="ARTEX">
+          <svg viewBox="0 0 32 32" fill="none" aria-hidden="true">
+            <rect x="1" y="1" width="30" height="30" rx="8" fill="#f43d3f" />
+            <path d="M11 8l13 8-13 8V8z" fill="#0a090c" />
+          </svg>
+          <span>ARTEX.</span>
+          <small>// CONSOLE</small>
+        </Link>
 
-        <div className="absolute bottom-10 left-12 space-y-1 font-mono text-[11px] leading-relaxed text-[#8f97a6]/70">
-          <div>39°41′ N · 75°02′ E</div>
-          <div>SECTOR 04 · AUTONOMOUS PENTEST</div>
+        <nav className="al-nav" aria-label="主导航">
+          <Link href="/dashboard">总览</Link>
+          <Link href="/function/tasks">任务</Link>
+          <Link href="/function/findings">漏洞发现</Link>
+          <Link href="/system/kb">知识库</Link>
+          <Link href="/system/settings">系统</Link>
+        </nav>
+
+        <div className="al-top-right">
+          <span className="al-pill">
+            <span className="al-dot" aria-hidden="true" />
+            SECURE
+          </span>
+          <span className="al-top-meta">ARTEX CONSOLE</span>
         </div>
-      </div>
+      </header>
 
-      {/* ── 右：登录面板 ────────────────────────────────────────────── */}
-      <div className="relative flex h-full w-full flex-col border-l border-[rgba(196,208,228,0.10)] bg-[rgba(7,9,13,0.64)] backdrop-blur-xl lg:w-[510px] lg:shrink-0">
-        <div className="flex flex-1 flex-col justify-center px-10 lg:px-[64px]">
-          <h1 className="text-[28px] font-semibold leading-tight text-[#e7eaef]">
-            {guestMode ? "游客只读访问" : "登录到工作台"}
-          </h1>
+      <main className="al-layout">
+        <section className="al-hero" aria-label="ARTEX">
+          {/* 主视觉：Cindy 首页女孩原图，整屏铺满，左侧与底部渐变压暗 */}
+          <div className="al-art" aria-hidden="true">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/artex/hero-girl.webp" alt="" draggable={false} />
+          </div>
 
-          <form onSubmit={handleSubmit} className="mt-9 flex w-full max-w-[380px] flex-col gap-6">
-            <div className="space-y-2.5">
-              <label htmlFor="username" className="block text-[13px] font-medium text-[#a2aab6]">
-                用户名
-              </label>
-              <input
-                id="username"
-                value={guestMode ? "guest" : "ARTEX"}
-                readOnly
-                className="h-[46px] w-full rounded-[8px] border border-[rgba(231,234,239,0.28)] bg-transparent px-4 text-[15px] text-[#e7eaef] outline-none transition-colors focus:border-[rgba(231,234,239,0.65)]"
-              />
+          <div className="al-side-label" aria-hidden="true">
+            ARTEX — AUTONOMOUS PENTEST CONSOLE // EVIDENCE READY
+          </div>
+
+          <div className="al-copy">
+            <div className="al-micro">
+              <b>// 01</b>&nbsp;CONSIDER IT DONE
             </div>
-
-            <div className="space-y-2.5">
-              <label htmlFor="password" className="block text-[13px] font-medium text-[#a2aab6]">
-                密码
-              </label>
-              <div className="relative">
-                <input
-                  id="password"
-                  type={showPassword ? "text" : "password"}
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                  placeholder={guestMode ? "请输入游客密码" : "请输入密码"}
-                  autoFocus
-                  autoComplete="off"
-                  autoCapitalize="off"
-                  autoCorrect="off"
-                  spellCheck={false}
-                  className="h-[46px] w-full rounded-[8px] border border-[rgba(231,234,239,0.28)] bg-transparent px-4 pr-11 text-[15px] text-[#e7eaef] outline-none transition-colors placeholder:text-[#5d6572] focus:border-[rgba(231,234,239,0.65)]"
-                />
-                <button
-                  type="button"
-                  onClick={() => setShowPassword((v) => !v)}
-                  aria-label={showPassword ? "隐藏密码" : "显示密码"}
-                  className="absolute right-3 top-1/2 -translate-y-1/2 text-[#8f97a6] transition-colors hover:text-[#e7eaef]"
-                >
-                  {showPassword ? <EyeOff className="size-4" /> : <Eye className="size-4" />}
-                </button>
-              </div>
+            <div className="al-wordmark" aria-label="ARTEX">
+              ART<span className="al-accent">EX</span>
+              <span className="al-block" aria-hidden="true" />
             </div>
+            <h2 className="al-tagline">
+              执行有据，<em>漏洞可见。</em>
+            </h2>
+            <p className="al-desc">自主渗透测试控制台。多 Agent 协作、任务与流量证据闭环，让每一次发现都有据可查。</p>
+            <div className="al-meta" aria-hidden="true">
+              <span>
+                <i>✦</i>AGENTS × TOOLS
+              </span>
+              <span>
+                <i>✦</i>EVIDENCE FIRST
+              </span>
+              <span>
+                <i>✦</i>DESKTOP + MOBILE
+              </span>
+              <span>
+                <i>✦</i>SELF-HOSTED
+              </span>
+            </div>
+          </div>
+        </section>
 
-            <div className="space-y-2">
-              <div className="flex items-start gap-2.5">
-                <Checkbox
-                  id="agree-terms"
-                  checked={agreed}
-                  onCheckedChange={(v) => setAgreed(v === true)}
-                  className="mt-0.5 size-4 rounded-[3px] border-[#a2aab6]"
-                />
-                <label htmlFor="agree-terms" className="text-[13px] leading-relaxed text-[#a2aab6]">
-                  我已阅读并同意
-                  <button
-                    type="button"
-                    onClick={() => setTermsOpen(true)}
-                    className="mx-0.5 text-[#e7eaef] underline decoration-[#5d6572] underline-offset-4 hover:decoration-[#e7eaef]"
-                  >
-                    《用户服务协议》
-                  </button>
-                  和
-                  <button
-                    type="button"
-                    onClick={() => setTermsOpen(true)}
-                    className="mx-0.5 text-[#e7eaef] underline decoration-[#5d6572] underline-offset-4 hover:decoration-[#e7eaef]"
-                  >
-                    《隐私政策》
-                  </button>
+        <aside className="al-login-panel" aria-label="登录">
+          <div className="al-card">
+            <div className="al-kicker">SECURE ACCESS // CONSOLE</div>
+            <h1 className="al-title">{guestMode ? "游客只读访问" : "登录到工作台"}</h1>
+            <p className="al-sub">
+              {guestMode ? "输入游客密码，只读浏览 ARTEX" : "使用管理员密码进入 ARTEX"}
+            </p>
+
+            <form onSubmit={handleSubmit} className="al-form" noValidate={false}>
+              <div className="al-field">
+                <label htmlFor="username" className="al-label">
+                  用户名
                 </label>
+                <input id="username" value={guestMode ? "guest" : "ARTEX"} readOnly className="al-input" />
               </div>
-              <p className="text-[12px] leading-relaxed text-[#6f7786]">
-                确认后在此浏览器长期有效，仅在协议修订后需重新确认。直接点登录也会先打开阅读。
-              </p>
-            </div>
 
-            {error && <p className="text-[13px] text-[#ff6b6b]">{error}</p>}
+              <div className="al-field">
+                <label htmlFor="password" className="al-label">
+                  密码
+                </label>
+                <div className="al-password-wrap">
+                  <input
+                    id="password"
+                    type={showPassword ? "text" : "password"}
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                    placeholder={guestMode ? "请输入游客密码" : "请输入密码"}
+                    autoFocus
+                    autoComplete="off"
+                    autoCapitalize="off"
+                    autoCorrect="off"
+                    spellCheck={false}
+                    className="al-input al-input-password"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowPassword((v) => !v)}
+                    aria-label={showPassword ? "隐藏密码" : "显示密码"}
+                    title={showPassword ? "隐藏密码" : "显示密码"}
+                    className="al-eye"
+                  >
+                    {showPassword ? <EyeOff aria-hidden="true" /> : <Eye aria-hidden="true" />}
+                  </button>
+                </div>
+              </div>
 
-            <button
-              type="submit"
-              disabled={loading || !password || !agreed}
-              className="flex h-[48px] w-full items-center justify-center gap-2 rounded-[10px] bg-[#e7eaef] text-[14px] font-semibold text-[#0b0c0f] transition-all hover:bg-white disabled:cursor-not-allowed disabled:opacity-45"
-            >
-              {loading ? "登录中…" : guestMode ? "以游客身份查看" : "登录"}
-              <ArrowRight className="size-4" />
-            </button>
-          </form>
+              <div>
+                <div className="al-agree">
+                  <Checkbox
+                    id="agree-terms"
+                    checked={agreed}
+                    onCheckedChange={(v) => setAgreed(v === true)}
+                    className="al-checkbox"
+                  />
+                  <label htmlFor="agree-terms" className="al-agree-label">
+                    我已阅读并同意
+                    <button type="button" onClick={() => setTermsOpen(true)}>
+                      《用户服务协议》
+                    </button>
+                    和
+                    <button type="button" onClick={() => setTermsOpen(true)}>
+                      《隐私政策》
+                    </button>
+                  </label>
+                </div>
+                <p className="al-agree-note">
+                  确认后在此浏览器长期有效，仅在协议修订后需重新确认。直接点登录也会先打开阅读。
+                </p>
+              </div>
 
-          {guestEnabled && (
-            <>
-              <div className="mt-8 h-px w-full max-w-[380px] bg-[rgba(196,208,228,0.10)]" />
-              <div className="mt-6 flex w-full max-w-[380px] items-center justify-between text-[13px]">
-                <span className="text-[#a2aab6]">还没有账号?</span>
+              {error && (
+                <p className="al-error" role="alert">
+                  {error}
+                </p>
+              )}
+
+              <button type="submit" disabled={loading || !password || !agreed} className="al-submit">
+                {loading ? "登录中…" : guestMode ? "以游客身份查看" : "登录"}
+                <ArrowRight aria-hidden="true" />
+              </button>
+            </form>
+
+            {guestEnabled && (
+              <div className="al-guest">
+                <span>还没有账号?</span>
                 <button
                   type="button"
                   onClick={() => {
@@ -225,29 +279,45 @@ export default function LoginPage() {
                     setPassword("");
                     setError("");
                   }}
-                  className="flex items-center gap-1 text-[#e7eaef] transition-opacity hover:opacity-80"
                 >
                   {guestMode ? "返回管理员登录" : "游客只读访问"}
-                  <ArrowRight className="size-3.5" />
+                  <ArrowRight aria-hidden="true" />
                 </button>
               </div>
-            </>
-          )}
-        </div>
+            )}
 
-        <div className="flex flex-col items-center gap-1.5 px-10 pb-8 text-[11px] text-[#6f7786] lg:px-[64px]">
-          <div className="flex items-center gap-4">
-            <span>© 2026 ARTEX</span>
-            <button type="button" onClick={() => setTermsOpen(true)} className="hover:text-[#a2aab6]">
-              使用须知
-            </button>
-            <a href="https://t.me/laoweiARTEX" target="_blank" rel="noreferrer" className="hover:text-[#a2aab6]">
-              联系客服
-            </a>
+            <div className="al-foot">
+              <span className="al-foot-links">
+                <span>© 2026 ARTEX</span>
+                <button type="button" onClick={() => setTermsOpen(true)}>
+                  使用须知
+                </button>
+                <a href="https://t.me/laoweiARTEX" target="_blank" rel="noreferrer">
+                  联系客服
+                </a>
+              </span>
+              <span>AUTONOMOUS CONSOLE</span>
+            </div>
           </div>
-          <div>ARTEX · Autonomous Pentest Console</div>
+        </aside>
+      </main>
+
+      {/* 底部跑马灯（纯装饰，不含任何版本信息） */}
+      <div className="al-ticker" aria-hidden="true">
+        <div className="al-marquee">
+          {[0, 1].map((copy) => (
+            <span className="al-marquee-group" key={copy}>
+              {TICKER_WORDS.map((word) => (
+                <span key={word}>
+                  {word}
+                  <i>✦</i>
+                </span>
+              ))}
+            </span>
+          ))}
         </div>
       </div>
+
 
       <Dialog open={termsOpen} onOpenChange={setTermsOpen}>
         <DialogContent className="gap-0 p-0 sm:max-w-2xl">

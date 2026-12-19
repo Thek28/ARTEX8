@@ -1,0 +1,1148 @@
+/* ARTEX 登录页 · 电影全幅（方案 C）
+ *
+ * 作用域：只挂在 .artex-login 下的元素；不影响站内其它页面。
+ * 桌面端：整屏女孩主视觉，左侧渐变压字，右下登录卡（红色错位投影）。
+ * 移动端（≤1024px）：顶部品牌栏 → 上半屏女孩图 + 压图大标题 → 底部上滑式登录面板 → 底部信息条。
+ *   内容不足一屏时主视觉自动撑满；小屏/横屏放不下时整页可纵向滚动，不会裁掉登录按钮。
+ */
+
+.artex-login {
+  --al-bg: #09090b;
+  --al-ink: #f3ede2;
+  --al-muted: #a69e96;
+  --al-red: #f43d3f;
+  --al-sans:
+    -apple-system, BlinkMacSystemFont, "Helvetica Neue", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei",
+    "Noto Sans SC", Arial, sans-serif;
+  --al-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+  --al-display:
+    "Arial Black", "Archivo Black", "Helvetica Neue", Impact, "PingFang SC", "Noto Sans SC", "Microsoft YaHei",
+    sans-serif;
+
+  position: relative;
+  isolation: isolate;
+  width: 100%;
+  height: 100vh;
+  height: 100dvh;
+  overflow: hidden;
+  background: var(--al-bg);
+  color: var(--al-ink);
+  font-family: var(--al-sans);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+}
+
+.artex-login *,
+.artex-login *::before,
+.artex-login *::after {
+  box-sizing: border-box;
+}
+
+.artex-login img {
+  max-width: none;
+}
+
+/* ── 背景层 ─────────────────────────────────────────────────────── */
+.al-sky {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(46% 60% at 74% 46%, rgba(244, 61, 63, 0.1), transparent 70%),
+    linear-gradient(180deg, #0d0c0f 0%, #08080a 55%, #08080a 100%);
+}
+
+.al-grid {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  opacity: 0.4;
+  background-image:
+    linear-gradient(rgba(243, 237, 226, 0.045) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(243, 237, 226, 0.045) 1px, transparent 1px);
+  background-size: 64px 64px;
+  -webkit-mask-image: linear-gradient(105deg, #000 0%, rgba(0, 0, 0, 0.55) 40%, transparent 72%);
+  mask-image: linear-gradient(105deg, #000 0%, rgba(0, 0, 0, 0.55) 40%, transparent 72%);
+}
+
+/* ── 顶栏 ───────────────────────────────────────────────────────── */
+.al-topbar {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 30;
+  height: 68px;
+  padding: 0 48px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  border-bottom: 1px solid rgba(243, 237, 226, 0.07);
+  background: linear-gradient(180deg, rgba(9, 9, 11, 0.9), rgba(9, 9, 11, 0.35));
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+}
+
+.al-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 11px;
+  color: var(--al-ink);
+  text-decoration: none;
+  font-family: var(--al-display);
+  font-size: 20px;
+  font-weight: 900;
+  letter-spacing: 0.06em;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.al-brand svg {
+  width: 28px;
+  height: 28px;
+  flex: none;
+}
+
+.al-brand small {
+  margin-left: 2px;
+  font-family: var(--al-mono);
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: 0.16em;
+  color: #8d8583;
+}
+
+.al-nav {
+  display: flex;
+  align-items: center;
+  gap: 28px;
+  font-size: 12px;
+  letter-spacing: 0.06em;
+  color: #b8b0a8;
+}
+
+.al-nav a {
+  color: inherit;
+  text-decoration: none;
+  transition: color 0.15s ease;
+}
+
+.al-nav a:hover {
+  color: #fff;
+}
+
+.al-top-right {
+  display: inline-flex;
+  align-items: center;
+  gap: 14px;
+  font-family: var(--al-mono);
+  font-size: 11px;
+  letter-spacing: 0.05em;
+  color: #b8b0a8;
+  white-space: nowrap;
+}
+
+.al-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 7px 11px;
+  border: 1px solid rgba(243, 237, 226, 0.16);
+}
+
+.al-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #42d97a;
+  box-shadow: 0 0 10px #42d97a;
+}
+
+/* ── 主区 ───────────────────────────────────────────────────────── */
+.al-layout {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 68px;
+  bottom: 46px;
+  z-index: 5;
+}
+
+.al-hero {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+
+.al-art {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.al-art img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 78% 36%;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+
+.al-art::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  background: linear-gradient(
+    90deg,
+    #09090b 2%,
+    rgba(9, 9, 11, 0.95) 24%,
+    rgba(9, 9, 11, 0.62) 44%,
+    rgba(9, 9, 11, 0.12) 66%,
+    rgba(9, 9, 11, 0) 82%
+  );
+}
+
+.al-art::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  background: linear-gradient(180deg, rgba(9, 9, 11, 0) 70%, rgba(9, 9, 11, 0.6) 90%, #09090b 100%);
+}
+
+.al-copy {
+  position: absolute;
+  left: 58px;
+  top: 50%;
+  transform: translateY(-52%);
+  z-index: 9;
+  max-width: 66%;
+}
+
+.al-micro {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0 0 20px;
+  font-family: var(--al-mono);
+  font-size: 11px;
+  letter-spacing: 0.18em;
+  color: #d9cfc6;
+}
+
+.al-micro::before {
+  content: "";
+  width: 28px;
+  height: 1px;
+  background: var(--al-red);
+  box-shadow: 0 0 10px rgba(244, 61, 63, 0.6);
+}
+
+.al-micro b {
+  color: var(--al-red);
+  font-weight: 600;
+}
+
+.al-wordmark {
+  display: block;
+  font-family: var(--al-display);
+  font-size: clamp(128px, 14.4vw, 206px);
+  font-weight: 900;
+  line-height: 0.8;
+  letter-spacing: -0.06em;
+  color: var(--al-ink);
+  white-space: nowrap;
+  text-shadow: 0 8px 28px rgba(0, 0, 0, 0.55);
+}
+
+.al-wordmark .al-accent {
+  color: var(--al-red);
+}
+
+.al-wordmark .al-block {
+  display: inline-block;
+  width: 0.155em;
+  height: 0.105em;
+  margin-left: 0.04em;
+  background: var(--al-red);
+  vertical-align: baseline;
+}
+
+.al-tagline {
+  margin: 16px 0 0;
+  font-size: clamp(30px, 3.1vw, 46px);
+  font-weight: 800;
+  line-height: 1.3;
+  letter-spacing: 0.01em;
+  color: var(--al-ink);
+}
+
+.al-tagline em {
+  font-style: normal;
+  color: var(--al-red);
+}
+
+.al-desc {
+  margin: 16px 0 0;
+  max-width: 392px;
+  font-size: 14px;
+  line-height: 1.8;
+  letter-spacing: 0.02em;
+  color: var(--al-muted);
+}
+
+.al-meta {
+  margin-top: 24px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 17px;
+  font-family: var(--al-mono);
+  font-size: 10px;
+  letter-spacing: 0.12em;
+  color: #958d87;
+}
+
+.al-meta i {
+  margin-right: 4px;
+  font-style: normal;
+  color: var(--al-red);
+}
+
+.al-side-label {
+  position: absolute;
+  right: 34px;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 8;
+  writing-mode: vertical-rl;
+  white-space: nowrap;
+  font-family: var(--al-mono);
+  font-size: 10px;
+  letter-spacing: 0.26em;
+  color: rgba(243, 237, 226, 0.42);
+}
+
+/* ── 登录卡 ─────────────────────────────────────────────────────── */
+.al-login-panel {
+  position: absolute;
+  right: 46px;
+  bottom: 48px;
+  z-index: 20;
+  width: 390px;
+}
+
+.al-card {
+  position: relative;
+  width: 100%;
+  padding: 24px 28px 16px;
+  background: #0b0a0d;
+  border: 1px solid rgba(243, 237, 226, 0.4);
+  box-shadow: 12px 12px 0 rgba(244, 61, 63, 0.9);
+}
+
+.al-kicker {
+  margin: 0 0 9px;
+  font-family: var(--al-mono);
+  font-size: 10px;
+  letter-spacing: 0.16em;
+  color: var(--al-red);
+}
+
+.al-title {
+  margin: 0;
+  font-size: 24px;
+  font-weight: 800;
+  line-height: 1.3;
+  letter-spacing: 0.02em;
+  color: var(--al-ink);
+}
+
+.al-sub {
+  margin: 5px 0 15px;
+  font-size: 12px;
+  line-height: 1.6;
+  color: #99918b;
+}
+
+.al-field {
+  margin-bottom: 11px;
+}
+
+.al-label {
+  display: block;
+  margin-bottom: 6px;
+  font-size: 11px;
+  letter-spacing: 0.05em;
+  color: #aaa29b;
+}
+
+.al-input {
+  display: block;
+  width: 100%;
+  height: 42px;
+  padding: 0 13px;
+  border: 1px solid rgba(243, 237, 226, 0.16);
+  border-radius: 0;
+  outline: none;
+  background: rgba(255, 255, 255, 0.02);
+  color: var(--al-ink);
+  font-family: var(--al-sans);
+  font-size: 13px;
+  line-height: normal;
+  -webkit-appearance: none;
+  appearance: none;
+  transition:
+    border-color 0.15s ease,
+    box-shadow 0.15s ease;
+}
+
+.al-input:focus {
+  border-color: var(--al-red);
+  box-shadow: 0 0 0 2px rgba(244, 61, 63, 0.2);
+}
+
+.al-input[readonly] {
+  font-family: var(--al-mono);
+  letter-spacing: 0.06em;
+  color: #ece6dc;
+  cursor: default;
+}
+
+.al-input[readonly]:focus {
+  border-color: rgba(243, 237, 226, 0.16);
+  box-shadow: none;
+}
+
+.al-password-wrap {
+  position: relative;
+}
+
+.al-input.al-input-password {
+  padding-right: 46px;
+  font-family: var(--al-mono);
+  letter-spacing: 0.14em;
+}
+
+.al-input.al-input-password::placeholder {
+  font-family: var(--al-sans);
+  letter-spacing: 0;
+  color: #6f6862;
+  opacity: 1;
+}
+
+.al-eye {
+  position: absolute;
+  right: 3px;
+  top: 50%;
+  transform: translateY(-50%);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 38px;
+  height: 38px;
+  padding: 0;
+  border: 0;
+  border-radius: 4px;
+  background: transparent;
+  color: #9a928b;
+  cursor: pointer;
+  transition: color 0.15s ease;
+}
+
+.al-eye:hover {
+  color: var(--al-ink);
+}
+
+.al-eye svg {
+  width: 17px;
+  height: 17px;
+}
+
+.al-agree {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+/* 覆盖 shadcn Checkbox 的默认主题色（仅登录页内） */
+.artex-login .al-checkbox {
+  flex: none;
+  width: 16px !important;
+  height: 16px !important;
+  margin-top: 1px;
+  border: 1px solid var(--al-red) !important;
+  border-radius: 2px !important;
+  background: transparent !important;
+  color: #120607 !important;
+  box-shadow: none !important;
+}
+
+.artex-login .al-checkbox[data-state="checked"] {
+  background: var(--al-red) !important;
+  border-color: var(--al-red) !important;
+}
+
+.artex-login .al-checkbox svg {
+  width: 12px;
+  height: 12px;
+}
+
+.al-agree-label {
+  font-size: 11px;
+  line-height: 1.6;
+  color: #b3aba3;
+  cursor: pointer;
+}
+
+.al-agree-label button {
+  margin: 0 1px;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  color: #e9e2d7;
+  cursor: pointer;
+  text-decoration: underline;
+  text-decoration-color: #6b625d;
+  text-underline-offset: 3px;
+}
+
+.al-agree-label button:hover {
+  color: #fff;
+  text-decoration-color: #f3ede2;
+}
+
+.al-agree-note {
+  margin: 5px 0 0 24px;
+  font-size: 10.5px;
+  line-height: 1.6;
+  color: #7f7671;
+}
+
+.al-error {
+  margin: 10px 0 0;
+  font-size: 12.5px;
+  line-height: 1.5;
+  color: #ff6f6f;
+}
+
+.al-submit {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  width: 100%;
+  height: 44px;
+  margin-top: 14px;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: var(--al-ink);
+  color: #0b0808;
+  font-family: var(--al-sans);
+  font-size: 13.5px;
+  font-weight: 900;
+  letter-spacing: 0.08em;
+  cursor: pointer;
+  -webkit-appearance: none;
+  appearance: none;
+  transition:
+    background 0.15s ease,
+    opacity 0.15s ease,
+    transform 0.05s ease;
+}
+
+.al-submit:hover:not(:disabled) {
+  background: #fff;
+}
+
+.al-submit:active:not(:disabled) {
+  transform: translateY(1px);
+}
+
+.al-submit:disabled {
+  cursor: not-allowed;
+  opacity: 0.45;
+}
+
+.al-submit:focus-visible,
+.al-eye:focus-visible,
+.al-guest button:focus-visible,
+.al-agree-label button:focus-visible,
+.al-foot button:focus-visible,
+.al-foot a:focus-visible {
+  outline: 2px solid var(--al-red);
+  outline-offset: 2px;
+}
+
+.al-submit svg {
+  width: 16px;
+  height: 16px;
+}
+
+.al-guest {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 13px;
+  padding-top: 11px;
+  border-top: 1px solid rgba(243, 237, 226, 0.09);
+  font-size: 12px;
+  color: #a69e96;
+}
+
+.al-guest button {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  color: var(--al-ink);
+  cursor: pointer;
+}
+
+.al-guest button:hover {
+  opacity: 0.8;
+}
+
+.al-guest svg {
+  width: 14px;
+  height: 14px;
+}
+
+.al-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 6px 12px;
+  margin-top: 13px;
+  padding-top: 10px;
+  border-top: 1px solid rgba(243, 237, 226, 0.09);
+  font-family: var(--al-mono);
+  font-size: 9px;
+  letter-spacing: 0.05em;
+  color: #7f7772;
+}
+
+.al-foot-links {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px 10px;
+}
+
+.al-foot button {
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+}
+
+.al-foot a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.al-foot button:hover,
+.al-foot a:hover {
+  color: #cfc7be;
+}
+
+/* ── 底部跑马灯 ─────────────────────────────────────────────────── */
+.al-ticker {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 40;
+  display: flex;
+  align-items: center;
+  height: 46px;
+  overflow: hidden;
+  white-space: nowrap;
+  background: #0b0a0d;
+  color: var(--al-red);
+  border-top: 2px solid var(--al-red);
+}
+
+.al-marquee {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  animation: al-marquee 46s linear infinite;
+  will-change: transform;
+}
+
+.al-marquee-group {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  gap: 24px;
+  padding-right: 24px;
+  font-family: var(--al-display);
+  font-size: 15px;
+  font-weight: 900;
+  letter-spacing: 0.07em;
+}
+
+.al-marquee-group i {
+  margin-left: 24px;
+  font-style: normal;
+  font-weight: 400;
+  opacity: 0.85;
+}
+
+@keyframes al-marquee {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .al-marquee {
+    animation: none;
+  }
+}
+
+/* ── 桌面端矮屏（如 1366×768、1280×720）紧凑模式 ─────────────────── */
+@media (min-width: 1025px) and (max-height: 800px) {
+  .al-wordmark {
+    font-size: clamp(104px, 12vw, 168px);
+  }
+
+  .al-tagline {
+    margin-top: 12px;
+    font-size: clamp(26px, 2.6vw, 38px);
+  }
+
+  .al-desc {
+    margin-top: 12px;
+  }
+
+  .al-meta {
+    margin-top: 16px;
+  }
+
+  .al-login-panel {
+    bottom: 36px;
+  }
+
+  .al-card {
+    padding: 20px 26px 13px;
+  }
+
+  .al-sub {
+    margin-bottom: 12px;
+  }
+
+  .al-field {
+    margin-bottom: 10px;
+  }
+
+  .al-submit {
+    height: 42px;
+    margin-top: 12px;
+  }
+
+  .al-foot {
+    margin-top: 10px;
+    padding-top: 9px;
+  }
+}
+
+@media (min-width: 1025px) and (max-height: 660px) {
+  .al-desc,
+  .al-meta,
+  .al-agree-note {
+    display: none;
+  }
+
+  .al-wordmark {
+    font-size: clamp(92px, 10vw, 132px);
+  }
+
+  .al-card {
+    padding: 15px 24px 11px;
+  }
+
+  .al-login-panel {
+    bottom: 22px;
+  }
+}
+
+/* ── 移动端 / 平板竖屏（≤1024px）─────────────────────────────────── */
+@media (max-width: 1024px) {
+  /* 纵向流式布局：装得下时主视觉自动撑满；装不下整页可滚动，不会把登录卡裁掉 */
+  .artex-login {
+    display: flex;
+    flex-direction: column;
+    height: 100vh;
+    height: 100dvh;
+    min-height: 0;
+    overflow-x: hidden;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior-y: contain;
+  }
+
+  .al-grid {
+    background-size: 44px 44px;
+  }
+
+  .al-topbar {
+    position: relative;
+    top: auto;
+    left: auto;
+    right: auto;
+    flex: none;
+    height: 56px;
+    padding: 0 16px;
+    gap: 10px;
+    background: rgba(9, 9, 11, 0.92);
+  }
+
+  .al-brand {
+    gap: 8px;
+    font-size: 17px;
+  }
+
+  .al-brand svg {
+    width: 24px;
+    height: 24px;
+  }
+
+  .al-brand small {
+    font-size: 8px;
+    letter-spacing: 0.09em;
+  }
+
+  .al-nav {
+    display: none;
+  }
+
+  .al-top-right {
+    gap: 8px;
+    font-size: 9px;
+  }
+
+  .al-pill {
+    gap: 5px;
+    padding: 5px 8px;
+    font-size: 9px;
+  }
+
+  .al-top-meta {
+    display: none;
+  }
+
+  .al-layout {
+    position: relative;
+    left: auto;
+    right: auto;
+    top: auto;
+    bottom: auto;
+    flex: 1 0 auto;
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    min-height: 0;
+  }
+
+  .al-hero {
+    position: relative;
+    inset: auto;
+    flex: 1 1 auto;
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  .al-side-label {
+    display: none;
+  }
+
+  .al-art {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: auto;
+  }
+
+  .al-art img {
+    object-position: 70% 15%;
+  }
+
+  .al-art::before {
+    background: linear-gradient(
+      180deg,
+      rgba(9, 9, 11, 0.34) 0%,
+      rgba(9, 9, 11, 0) 22%,
+      rgba(9, 9, 11, 0.62) 68%,
+      #09090b 100%
+    );
+  }
+
+  .al-art::after {
+    display: none;
+  }
+
+  /* 文字压在图片之上：左侧/下方加暗角保证可读性 */
+  .al-copy {
+    position: relative;
+    left: auto;
+    top: auto;
+    transform: none;
+    max-width: none;
+    padding: 22px 20px 50px;
+    isolation: isolate;
+  }
+
+  .al-copy::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background: linear-gradient(
+      180deg,
+      rgba(9, 9, 11, 0.1) 0%,
+      rgba(9, 9, 11, 0) 30%,
+      rgba(9, 9, 11, 0.3) 72%,
+      rgba(9, 9, 11, 0.72) 100%
+    );
+  }
+
+  .al-micro {
+    gap: 7px;
+    margin-bottom: 9px;
+    font-size: 8.5px;
+    letter-spacing: 0.13em;
+  }
+
+  .al-micro::before {
+    width: 16px;
+  }
+
+  .al-wordmark {
+    font-size: clamp(70px, 22vw, 96px);
+    letter-spacing: -0.055em;
+  }
+
+  .al-tagline {
+    max-width: 300px;
+    margin-top: 9px;
+    font-size: clamp(19px, 5.2vw, 23px);
+    line-height: 1.3;
+  }
+
+  .al-desc {
+    max-width: 208px;
+    margin-top: 8px;
+    font-size: 11px;
+    line-height: 1.65;
+    color: #a8a09a;
+  }
+
+  .al-meta {
+    display: none;
+  }
+
+  /* 底部上滑式登录面板：与主视觉底边轻微重叠 */
+  .al-login-panel {
+    position: relative;
+    right: auto;
+    bottom: auto;
+    z-index: 25;
+    flex: none;
+    width: 100%;
+    margin-top: -24px;
+  }
+
+  .al-card {
+    width: 100%;
+    padding: 16px 18px calc(14px + env(safe-area-inset-bottom, 0px));
+    border: 0;
+    border-top: 1px solid rgba(243, 237, 226, 0.55);
+    border-radius: 18px 18px 0 0;
+    background: rgba(12, 10, 14, 0.97);
+    box-shadow:
+      0 -22px 60px rgba(0, 0, 0, 0.55),
+      0 -3px 0 rgba(244, 61, 63, 0.85);
+    -webkit-backdrop-filter: blur(18px);
+    backdrop-filter: blur(18px);
+  }
+
+  .al-kicker {
+    margin-bottom: 5px;
+    font-size: 8px;
+    letter-spacing: 0.14em;
+  }
+
+  .al-title {
+    font-size: 19px;
+  }
+
+  .al-sub {
+    margin: 3px 0 12px;
+    font-size: 10.5px;
+  }
+
+  .al-field {
+    margin-bottom: 9px;
+  }
+
+  .al-label {
+    margin-bottom: 4px;
+    font-size: 10px;
+  }
+
+  /* 16px 起步：避免 iOS Safari 聚焦输入框时自动放大页面 */
+  .al-input {
+    height: 44px;
+    padding: 0 12px;
+    font-size: 16px;
+  }
+
+  .al-input[readonly] {
+    font-size: 15px;
+  }
+
+  .al-input.al-input-password {
+    font-size: 16px;
+    letter-spacing: 0.1em;
+  }
+
+  .al-eye {
+    right: 2px;
+    width: 42px;
+    height: 42px;
+  }
+
+  .al-agree {
+    gap: 6px;
+    margin-top: 10px;
+  }
+
+  .al-agree-label {
+    font-size: 10px;
+    line-height: 1.6;
+  }
+
+  .al-agree-note {
+    margin: 4px 0 0 22px;
+    font-size: 9.5px;
+    line-height: 1.55;
+  }
+
+  .al-error {
+    margin-top: 8px;
+    font-size: 11px;
+  }
+
+  .al-submit {
+    height: 46px;
+    margin-top: 12px;
+    font-size: 12.5px;
+  }
+
+  .al-guest {
+    margin-top: 10px;
+    padding-top: 10px;
+    font-size: 11px;
+  }
+
+  .al-foot {
+    gap: 5px 10px;
+    margin-top: 10px;
+    padding-top: 8px;
+    font-size: 8px;
+    letter-spacing: 0.03em;
+  }
+
+  .al-ticker {
+    position: relative;
+    left: auto;
+    right: auto;
+    bottom: auto;
+    flex: none;
+    height: 36px;
+  }
+
+  .al-marquee-group {
+    gap: 14px;
+    padding-right: 14px;
+    font-size: 10px;
+  }
+
+  .al-marquee-group i {
+    margin-left: 14px;
+    font-size: 11px;
+  }
+}
+
+/* 平板竖屏（600~1024）：登录卡与文案内容限制在 560px 内居中，避免输入框被拉得过宽 */
+@media (min-width: 600px) and (max-width: 1024px) {
+  .al-card {
+    padding-left: max(18px, calc((100vw - 560px) / 2));
+    padding-right: max(18px, calc((100vw - 560px) / 2));
+  }
+
+  .al-copy {
+    padding-left: max(20px, calc((100vw - 560px) / 2));
+    padding-right: max(20px, calc((100vw - 560px) / 2));
+  }
+
+  .al-desc {
+    max-width: 300px;
+    font-size: 12px;
+  }
+}
+
+/* 小屏手机 / 横屏矮屏：内容超高时允许整页滚动，优先保证登录表单完整可见 */
+@media (max-width: 1024px) and (max-height: 720px) {
+  .al-desc {
+    display: none;
+  }
+
+  .al-copy {
+    padding-bottom: 42px;
+  }
+}
+
+/* 极矮视口（折叠屏外屏、横屏手机）：压紧卡片，隐藏说明性文字 */
+@media (max-width: 1024px) and (max-height: 520px) {
+  .al-copy {
+    padding-top: 14px;
+    padding-bottom: 34px;
+  }
+
+  .al-agree-note {
+    display: none;
+  }
+
+  .al-sub {
+    margin-bottom: 8px;
+  }
+}
